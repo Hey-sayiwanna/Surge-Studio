@@ -1,12 +1,15 @@
-const CACHE_NAME = "surge-studio-v2";
+const CACHE_NAME = "surge-studio-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./apple-touch-icon.png?v=2",
-  "./icon-192.png?v=2",
-  "./icon-512.png?v=2",
-  "./icon-maskable-512.png?v=2"
+  "./apple-touch-icon.png?v=3",
+  "./icon-192.png?v=3",
+  "./icon-512.png?v=3",
+  "./icon-maskable-512.png?v=3",
+  "./icons/apple.png",
+  "./icons/instagram.png",
+  "./icons/claude.png"
 ];
 
 self.addEventListener("install", (event) => {

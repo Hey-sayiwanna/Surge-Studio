@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#0b1120" id="metaThemeColor">
   <title>Surge 分流工坊 · 策略组与托管同步</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
   <script>
     (function () {
       var saved = "dark";
@@ -434,19 +434,13 @@
             </div>
             <button type="button" id="togGlobalSet" class="ios-switch" role="switch" aria-checked="true"><span class="knob"></span></button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t" style="border-color: var(--card-border);">
-            <div>
-              <label class="block font-semibold mb-1" for="selUpdateInterval">外部规则集与托管后台更新间隔</label>
-              <select id="selUpdateInterval" class="field-input">
-                <option value="43200">每 12 小时自动刷新 (43200 秒)</option>
-                <option value="86400">每 24 小时自动刷新 (86400 秒)</option>
-                <option value="21600">每 6 小时自动刷新 (21600 秒)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold mb-1" for="inpExcludeKeyword">全局屏蔽故障节点关键词（可选）</label>
-              <input id="inpExcludeKeyword" type="text" class="field-input" placeholder="留空不屏蔽；例如填 US01 或 非主流">
-            </div>
+          <div class="pt-2.5 border-t" style="border-color: var(--card-border);">
+            <label class="block font-semibold mb-1" for="selUpdateInterval">外部规则集与托管后台更新间隔</label>
+            <select id="selUpdateInterval" class="field-input">
+              <option value="43200">每 12 小时自动刷新 (43200 秒)</option>
+              <option value="86400">每 24 小时自动刷新 (86400 秒)</option>
+              <option value="21600">每 6 小时自动刷新 (21600 秒)</option>
+            </select>
           </div>
           <div class="pt-2.5 border-t flex items-center justify-between gap-2" style="border-color: var(--card-border);">
             <span style="color: var(--sub);">想恢复初始 23 个策略组默认配置？</span>
@@ -603,10 +597,9 @@
           <div>
             <label class="block font-semibold mb-1" for="edGroupFilter">节点池筛选范围</label>
             <select id="edGroupFilter" class="field-input">
-              <option value="all">全部真实节点（自动排除流量提示与家宽）</option>
+              <option value="all">全部节点</option>
               <option value="us">仅美国节点 🇺🇸</option>
               <option value="asia">仅港 / 台 / 新 / 日节点</option>
-              <option value="isp">仅自建家宽节点（匹配「家宽」）</option>
               <option value="minimal">仅简洁转发（不展开单节点列表）</option>
             </select>
           </div>
@@ -931,7 +924,7 @@
             locked: false,
             badgeText: "CL",
             badgeColor: "#d97706",
-            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9f92d488e9.png",
+            iconUrl: "https://hey-sayiwanna.github.io/Surge-Studio/icons/claude.png",
             nodeFilter: "all",
             firstOption: "master",
             includeDirect: false,
@@ -1084,7 +1077,7 @@
             locked: false,
             badgeText: "IG",
             badgeColor: "#db2777",
-            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9fa4c05c1d.png",
+            iconUrl: "https://hey-sayiwanna.github.io/Surge-Studio/icons/instagram.png",
             nodeFilter: "all",
             firstOption: "master",
             includeDirect: false,
@@ -1151,7 +1144,7 @@
             locked: false,
             badgeText: "",
             badgeColor: "#334155",
-            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9ffd73ab87.png",
+            iconUrl: "https://hey-sayiwanna.github.io/Surge-Studio/icons/apple.png",
             nodeFilter: "all",
             firstOption: "master",
             includeDirect: true,
@@ -1287,6 +1280,19 @@
           var parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.groups)) return buildDefaultState();
           var def = buildDefaultState();
+          var iconMigrations = {
+            "claude": { old: "https://lt.sntp.uk/i/2026/11/03/6ae9f92d488e9.png", next: "https://hey-sayiwanna.github.io/Surge-Studio/icons/claude.png" },
+            "instagram": { old: "https://lt.sntp.uk/i/2026/11/03/6ae9fa4c05c1d.png", next: "https://hey-sayiwanna.github.io/Surge-Studio/icons/instagram.png" },
+            "apple": { old: "https://lt.sntp.uk/i/2026/11/03/6ae9ffd73ab87.png", next: "https://hey-sayiwanna.github.io/Surge-Studio/icons/apple.png" }
+          };
+          parsed.groups = parsed.groups.filter(function (g) { return g && g.id !== "home_us"; }).map(function (g) {
+            if (g.nodeFilter === "isp") g.nodeFilter = "all";
+            var mig = iconMigrations[g.id];
+            if (mig && (!g.iconUrl || g.iconUrl === mig.old)) {
+              g.iconUrl = mig.next;
+            }
+            return g;
+          });
           parsed.settings = Object.assign({}, def.settings, parsed.settings || {});
           parsed.customRules = Array.isArray(parsed.customRules) ? parsed.customRules : [];
           return parsed;
@@ -1323,30 +1329,14 @@
         safeSetLS(STORAGE_KEY, JSON.stringify(state));
       }
 
-      function escapeRegexLiteral(s) {
-        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      }
-
-      function buildRegexForFilter(filterType, excludeKw) {
-        var baseEx = ["剩余", "到期", "官网", "重置"];
-        if (filterType !== "isp") baseEx.push("家宽");
-        if (excludeKw) {
-          var parts = excludeKw.split(/[,，\s]+/).map(function (x) { return x.trim(); }).filter(Boolean);
-          for (var i = 0; i < parts.length; i++) {
-            baseEx.push(escapeRegexLiteral(parts[i]));
-          }
-        }
-        var neg = "(?!.*(" + baseEx.join("|") + "))";
+      function buildRegexForFilter(filterType) {
         if (filterType === "us") {
-          return "^" + neg + ".*(🇺🇸|美国|\\bUS).*$";
+          return "(🇺🇸|美国|\\bUS)";
         }
         if (filterType === "asia") {
-          return "^" + neg + ".*(🇭🇰|香港|\\bHK|🇹🇼|台湾|\\bTW|🇸🇬|新加坡|\\bSG|🇯🇵|日本|\\bJP).*$";
+          return "(🇭🇰|香港|\\bHK|🇹🇼|台湾|\\bTW|🇸🇬|新加坡|\\bSG|🇯🇵|日本|\\bJP)";
         }
-        if (filterType === "isp") {
-          return "^.*家宽.*$";
-        }
-        return "^" + neg + ".*$";
+        return "";
       }
 
       function getMasterName() {
@@ -1384,7 +1374,6 @@
           var members = [];
           if (g.id === "master") {
             members.push("include-all-proxies=1");
-            members.push("policy-regex-filter=" + buildRegexForFilter("all", excludeKw));
             members.push("DIRECT");
           } else if (g.nodeFilter === "minimal") {
             if (g.firstOption === "direct") {
@@ -1403,7 +1392,10 @@
               if (g.includeDirect || g.id === "final") members.push("DIRECT");
             }
             members.push("include-all-proxies=1");
-            members.push("policy-regex-filter=" + buildRegexForFilter(g.nodeFilter || "all", excludeKw));
+            var rx = buildRegexForFilter(g.nodeFilter || "all");
+            if (rx) {
+              members.push("policy-regex-filter=" + rx);
+            }
             if (g.firstOption === "nodes_only" && g.includeDirect) {
               members.push("DIRECT");
             }
@@ -1699,10 +1691,10 @@
             '<div class="glass-card p-3.5 flex flex-col justify-between gap-2.5 ' + (isOn ? "" : "is-off") + '" data-gid="' + escapeHtml(g.id) + '">' +
               '<div class="flex items-center justify-between gap-2.5">' +
                 '<div class="flex items-center gap-2.5 min-w-0">' +
-                  '<div class="relative w-10 h-10 rounded-[11px] overflow-hidden shrink-0 flex items-center justify-center text-white font-bold text-xs shadow-sm" style="background:' + badgeBg + ';">' +
-                    '<span>' + badgeLabel + '</span>' +
+                  '<div class="relative w-10 h-10 rounded-[11px] overflow-hidden shrink-0 flex items-center justify-center text-white font-bold text-xs shadow-sm" style="background:' + (g.iconUrl ? '#ffffff' : badgeBg) + '; border: 1px solid rgba(148,163,184,0.16);" data-fallback-bg="' + badgeBg + '">' +
+                    '<span class="js-icon-fallback" style="' + (g.iconUrl ? 'display:none;' : '') + '">' + badgeLabel + '</span>' +
                     (g.iconUrl
-                      ? '<img src="' + escapeHtml(g.iconUrl) + '" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover rounded-[11px]" onerror="this.style.display=\'none\'">'
+                      ? '<img src="' + escapeHtml(g.iconUrl) + '" alt="" referrerpolicy="no-referrer" class="w-full h-full object-contain rounded-[11px]" onerror="this.style.display=\'none\';var p=this.parentNode;if(p){p.style.background=p.getAttribute(\'data-fallback-bg\')||\'#3b82f6\';var sp=p.querySelector(\'.js-icon-fallback\');if(sp)sp.style.display=\'inline\';}">'
                       : '') +
                   '</div>' +
                   '<div class="min-w-0">' +
@@ -1725,14 +1717,13 @@
                 '<div class="flex items-center gap-1.5 flex-wrap">' +
                   (g.id === "master" || g.id === "domestic"
                     ? '<span class="text-[11px] px-2 py-1 rounded-lg font-medium" style="background: var(--pill-bg); color: var(--sub);">' +
-                        (g.id === "master" ? "自动过滤假节点与家宽" : "默认 DIRECT 直连优先") +
+                        (g.id === "master" ? "包含全部订阅节点" : "默认 DIRECT 直连优先") +
                       '</span>'
                     : '<select class="mini-select js-filter-select" data-gid="' + escapeHtml(g.id) + '" aria-label="节点范围">' +
                         '<option value="all"' + (g.nodeFilter === "all" ? " selected" : "") + '>全部节点</option>' +
                         '<option value="us"' + (g.nodeFilter === "us" ? " selected" : "") + '>仅美国 🇺🇸</option>' +
                         '<option value="asia"' + (g.nodeFilter === "asia" ? " selected" : "") + '>仅港台新日</option>' +
-                        '<option value="isp"' + (g.nodeFilter === "isp" ? " selected" : "") + '>仅家宽节点</option>' +
-                        '<option value="minimal"' + (g.nodeFilter === "minimal" ? " selected" : "") + '>仅简洁转发</option>' +
+                                                '<option value="minimal"' + (g.nodeFilter === "minimal" ? " selected" : "") + '>仅简洁转发</option>' +
                       '</select>' +
                       '<select class="mini-select js-first-select" data-gid="' + escapeHtml(g.id) + '" aria-label="默认首位">' +
                         '<option value="master"' + (g.firstOption === "master" ? " selected" : "") + '>首位: 守候网络</option>' +
@@ -1967,8 +1958,7 @@
         setSwitchUI("togAppleCnDirect", !!state.settings.appleCnDirect);
         setSwitchUI("togGlobalSet", !!state.settings.sukkaGlobalProxy);
         document.getElementById("selUpdateInterval").value = String(state.settings.updateInterval || 43200);
-        document.getElementById("inpExcludeKeyword").value = state.settings.excludeNodeKeyword || "";
-
+        
         var listEl = document.getElementById("customRulesList");
         var cntEl = document.getElementById("customRuleCount");
         cntEl.textContent = state.customRules.length + " 条";
@@ -2062,10 +2052,7 @@
         persistState();
         showToast("自动刷新周期已更新");
       });
-      document.getElementById("inpExcludeKeyword").addEventListener("input", function () {
-        state.settings.excludeNodeKeyword = this.value;
-        persistState();
-      });
+
 
       // Reset Modal
       document.getElementById("btnOpenResetModal").addEventListener("click", function () {
