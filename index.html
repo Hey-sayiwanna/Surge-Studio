@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#0b1120" id="metaThemeColor">
   <title>Surge 分流工坊 · 策略组与托管同步</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
   <script>
     (function () {
       var saved = "dark";
@@ -415,8 +415,8 @@
         <div class="space-y-3 text-xs">
           <div class="flex items-center justify-between gap-3">
             <div>
-              <div class="font-semibold text-[13px]">机场订阅更新域名 (sub1.sntp.me) 置顶走代理</div>
-              <div style="color: var(--sub);">防止校园网或移动 4G 直连更新机场节点出现 -1001 超时</div>
+              <div class="font-semibold text-[13px]">订阅与外部规则集域名 (sntp / GitHub / skk.moe) 置顶走代理</div>
+              <div style="color: var(--sub);">防止移动 4G / 校园网更新托管与拉取 raw.githubusercontent.com 规则集报 -1001 超时</div>
             </div>
             <button type="button" id="togSubProxy" class="ios-switch" role="switch" aria-checked="true"><span class="knob"></span></button>
           </div>
@@ -460,7 +460,7 @@
           <span id="gistStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--pill-bg); color: var(--sub);">未连接</span>
         </div>
         <div class="text-xs mb-3" style="color: var(--sub);">
-          复用你现有的 GitHub <code class="px-1 py-0.5 rounded bg-black/10">gist</code> 权限 Token（仅保存在当前设备浏览器本地）。使用独立私密文件名 <code class="px-1 py-0.5 rounded bg-black/10">SurgeCustomRouting.conf</code>，与 Dramov 等互不干扰，且不含任何节点密码与证书。
+          复用你现有的 GitHub <code class="px-1 py-0.5 rounded bg-black/10">gist</code> 权限 Token（仅保存在当前设备浏览器本地）。使用独立私密文件名 <code class="px-1 py-0.5 rounded bg-black/10">Orbit.conf</code>，与 Dramov 等互不干扰，且不含任何节点密码与证书。
         </div>
 
         <div class="space-y-2.5">
@@ -531,21 +531,21 @@
           </button>
         </div>
         <div class="text-xs mb-2.5" style="color: var(--sub);">
-          1. 先在「云端同步」页点一次<b>首次一键导入 Surge</b>，你的 Surge 配置列表里会多出一份托管文件 <code class="px-1 rounded bg-black/10">SurgeCustomRouting.conf</code>（不要切过去启用它，保持启用你原来的 <code class="px-1 rounded bg-black/10">守候网络 APPLE</code>）。<br>
+          1. 先在「云端同步」页点一次<b>首次一键导入 Surge</b>，你的 Surge 配置列表里会多出一份托管文件 <code class="px-1 rounded bg-black/10">Orbit.conf</code>（不要切过去启用它，保持启用你原来的 <code class="px-1 rounded bg-black/10">守候网络 APPLE</code>）。<br>
           2. 打开 <code class="px-1 rounded bg-black/10">守候网络 APPLE.conf</code> 文本编辑，保留原有的 <code class="px-1 rounded bg-black/10">[General]</code>、<code class="px-1 rounded bg-black/10">[Proxy]</code>、<code class="px-1 rounded bg-black/10">[Host]</code>、<code class="px-1 rounded bg-black/10">[MITM]</code> 完全不动，删掉末尾的 <code class="px-1 rounded bg-black/10">[Ruleset *]</code>，把中间的 <code class="px-1 rounded bg-black/10">[Proxy Group]</code> 和 <code class="px-1 rounded bg-black/10">[Rule]</code> 整段替换成下面这 4 行即可。<br>
-          3. 以后在网页上改完开关点同步，去 Surge 配置列表对 <code class="px-1 rounded bg-black/10">SurgeCustomRouting.conf</code> 点一下<b>更新</b>就立刻热生效（iPhone / iPad / Mac 三端通用）。
+          3. 以后在网页上改完开关点同步，去 Surge 配置列表对 <code class="px-1 rounded bg-black/10">Orbit.conf</code> 点一下<b>更新</b>就立刻热生效（iPhone / iPad / Mac 三端通用）。
         </div>
         <div id="mainProfileSnippet" class="code-box">[Proxy Group]
-#!include SurgeCustomRouting.conf
+#!include Orbit.conf
 
 [Rule]
-#!include SurgeCustomRouting.conf</div>
+#!include Orbit.conf</div>
       </div>
 
       <div class="glass-card p-4 mb-0">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
-            <div class="text-sm font-bold">实时生成的 SurgeCustomRouting.conf</div>
+            <div class="text-sm font-bold">实时生成的 Orbit.conf</div>
             <div id="validateStatusLine" class="text-xs" style="color: var(--sub);">修改任意开关即时重算，可随时调官方校验接口验货</div>
           </div>
           <div class="flex items-center gap-1.5">
@@ -677,7 +677,7 @@
       var STORAGE_KEY = "surge_studio_state_v1";
       var TOKEN_KEY = "surge_studio_gist_token_v1";
       var GIST_META_KEY = "surge_studio_gist_meta_v1";
-      var GIST_CONF_FILENAME = "SurgeCustomRouting.conf";
+      var GIST_CONF_FILENAME = "Orbit.conf";
       var GIST_STATE_FILENAME = "surge-studio-state-v1.json";
 
       function buildDefaultGroups() {
@@ -1308,7 +1308,13 @@
       var gistMeta = (function () {
         var raw = safeGetLS(GIST_META_KEY);
         if (!raw) return { gistId: "", rawUrl: "", owner: "", lastSyncAt: 0 };
-        try { return JSON.parse(raw) || { gistId: "", rawUrl: "", owner: "", lastSyncAt: 0 }; }
+        try {
+          var m = JSON.parse(raw) || { gistId: "", rawUrl: "", owner: "", lastSyncAt: 0 };
+          if (m.rawUrl && m.rawUrl.indexOf("/raw/SurgeCustomRouting.conf") > 0) {
+            m.rawUrl = "";
+          }
+          return m;
+        }
         catch (_) { return { gistId: "", rawUrl: "", owner: "", lastSyncAt: 0 }; }
       })();
 
@@ -1430,10 +1436,14 @@
           }
         }
 
-        // 2. Airport subscription domain & Apple CN top protection
+        // 2. Airport subscription & GitHub/Ruleset bootstrap proxy rules (prevents -1001 timeout before external RULE-SETs finish first download!)
         if (state.settings.subDomainProxy) {
-          lines.push("# 机场订阅更新域名防超时");
+          lines.push("# 订阅更新与外部规则集域名置顶走代理（防首次拉取 -1001 超时与国内 DNS 抢答）");
           lines.push("DOMAIN,sub1.sntp.me," + masterName);
+          lines.push("DOMAIN-SUFFIX,githubusercontent.com," + masterName);
+          lines.push("DOMAIN-SUFFIX,github.com," + masterName);
+          lines.push("DOMAIN-SUFFIX,github.io," + masterName);
+          lines.push("DOMAIN-SUFFIX,skk.moe," + masterName);
         }
         if (state.settings.appleCnDirect) {
           lines.push("# 云上贵州与 Apple CN 直连保护（不触碰 Apple News 与国际定位）");
@@ -2190,7 +2200,7 @@
         var list = await resp.json();
         for (var i = 0; i < list.length; i++) {
           var g = list[i];
-          if (g && g.files && (g.files[GIST_CONF_FILENAME] || g.files[GIST_STATE_FILENAME])) {
+          if (g && g.files && (g.files[GIST_CONF_FILENAME] || g.files["SurgeCustomRouting.conf"] || g.files[GIST_STATE_FILENAME])) {
             return g;
           }
         }
@@ -2259,7 +2269,7 @@
                 description: "Surge Routing Studio Managed Config (Private)",
                 public: false,
                 files: {
-                  "SurgeCustomRouting.conf": { content: generateSurgeConfig("") },
+                  "Orbit.conf": { content: generateSurgeConfig("") },
                   "surge-studio-state-v1.json": { content: stateJson }
                 }
               })
@@ -2272,7 +2282,14 @@
           var permRawUrl = buildPermanentRawUrl(owner, targetGist.id);
           var finalConf = generateSurgeConfig(permRawUrl);
 
-          // Step 2: Patch Gist with exact self-referencing #!MANAGED-CONFIG permanent Raw URL
+          // Step 2: Patch Gist with Orbit.conf and auto-delete legacy Orbit.conf if present
+          var patchFiles = {
+            "Orbit.conf": { content: finalConf },
+            "surge-studio-state-v1.json": { content: stateJson }
+          };
+          if (targetGist.files && targetGist.files["SurgeCustomRouting.conf"]) {
+            patchFiles["SurgeCustomRouting.conf"] = null;
+          }
           var patchResp = await fetch("https://api.github.com/gists/" + targetGist.id, {
             method: "PATCH",
             headers: {
@@ -2280,12 +2297,7 @@
               "Authorization": "Bearer " + token,
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-              files: {
-                "SurgeCustomRouting.conf": { content: finalConf },
-                "surge-studio-state-v1.json": { content: stateJson }
-              }
-            })
+            body: JSON.stringify({ files: patchFiles })
           });
           if (!patchResp.ok) throw new Error("更新私密 Gist 失败 (HTTP " + patchResp.status + ")");
 
@@ -2423,12 +2435,12 @@
       }
 
       document.getElementById("btnCopyMainSnippet").addEventListener("click", function () {
-        var snippet = "[Proxy Group]\n#!include SurgeCustomRouting.conf\n\n[Rule]\n#!include SurgeCustomRouting.conf";
+        var snippet = "[Proxy Group]\n#!include Orbit.conf\n\n[Rule]\n#!include Orbit.conf";
         copyText(snippet, "已复制主配置 #!include 引用段落");
       });
 
       document.getElementById("btnCopyConf").addEventListener("click", function () {
-        copyText(generateSurgeConfig(), "已复制完整 SurgeCustomRouting.conf");
+        copyText(generateSurgeConfig(), "已复制完整 Orbit.conf");
       });
 
       document.getElementById("btnDownloadConf").addEventListener("click", function () {
