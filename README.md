@@ -6,6 +6,7 @@ Surge iOS / iPadOS / macOS 可视化策略组开关、每日自动更新规则�
 
 ### 2026-12-08
 
+- **v6**：置顶规则默认内置 `DOMAIN,omgid.qq.com,REJECT-NO-DROP`（自动迁移已有本地缓存，亦可在「补充规则」页随时开关），0ms 秒断腾讯埋点黑洞域名，消除日志连接超时红字。
 - **v5**：托管配置与引用名精简更名为 `Orbit.conf`（`#!include Orbit.conf`），同步云端时自动复用原私密 Gist 并清理旧版 `SurgeCustomRouting.conf` 文件。
 - **v4**：在 `[Rule]` 顶部内联置顶 `githubusercontent.com`、`github.com`、`github.io`、`skk.moe` 走主代理，根治首次拉取外部规则集时还没缓存导致掉进 `GEOIP,CN` 报 `-1001` 请求超时的问题。
 - **v3**：修复 `Apple`、`Instagram`、`Claude` 透明底/失效图标（改用仓库同源 512px 超采样圆角官方图标并消除文字透底），并去掉多余的假节点/家宽过滤正则（默认 `全部节点` 直接输出纯净 `include-all-proxies=1`）。

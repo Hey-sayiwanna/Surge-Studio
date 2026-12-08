@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#0b1120" id="metaThemeColor">
   <title>Surge 分流工坊 · 策略组与托管同步</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
   <script>
     (function () {
       var saved = "dark";
@@ -1255,13 +1255,21 @@
           schemaVersion: 1,
           updatedAt: Date.now(),
           groups: buildDefaultGroups(),
-          customRules: [],
+          customRules: [
+            {
+              id: "preset_omgid",
+              type: "DOMAIN",
+              value: "omgid.qq.com",
+              target: "REJECT-NO-DROP",
+              enabled: true
+            }
+          ],
           settings: {
             subDomainProxy: true,
             appleCnDirect: true,
             sukkaGlobalProxy: true,
             updateInterval: 43200,
-            excludeNodeKeyword: ""
+            migratedOmgid: true
           }
         };
       }
@@ -1293,8 +1301,24 @@
             }
             return g;
           });
+          var hadOmgidFlag = parsed.settings && parsed.settings.migratedOmgid;
           parsed.settings = Object.assign({}, def.settings, parsed.settings || {});
           parsed.customRules = Array.isArray(parsed.customRules) ? parsed.customRules : [];
+          if (!hadOmgidFlag) {
+            var existsOmgid = parsed.customRules.some(function (r) {
+              return r && r.value && r.value.toLowerCase() === "omgid.qq.com";
+            });
+            if (!existsOmgid) {
+              parsed.customRules.unshift({
+                id: "preset_omgid",
+                type: "DOMAIN",
+                value: "omgid.qq.com",
+                target: "REJECT-NO-DROP",
+                enabled: true
+              });
+            }
+            parsed.settings.migratedOmgid = true;
+          }
           return parsed;
         } catch (_) {
           return buildDefaultState();
