@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#0b1120" id="metaThemeColor">
   <title>Surge 分流工坊 · 策略组与托管同步</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
   <script>
     (function () {
       var saved = "dark";
@@ -308,7 +308,7 @@
         </div>
         <div class="min-w-0">
           <div class="text-[15px] font-bold leading-tight truncate">Surge 分流工坊</div>
-          <div id="headerSummary" class="text-[11px] leading-tight truncate" style="color: var(--sub);">20 组已启用 · 3 组待命保留</div>
+          <div id="headerSummary" class="text-[11px] leading-tight truncate" style="color: var(--sub);">20 组已启用 · 2 组保留待命</div>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -350,7 +350,7 @@
           </div>
           <div>
             <span class="text-slate-400">保留未开启</span>
-            <div id="statStandbyGroups" class="text-sm font-bold text-amber-300">3 个</div>
+            <div id="statStandbyGroups" class="text-sm font-bold text-amber-300">2 个</div>
           </div>
           <div>
             <span class="text-slate-400">每日自动更新源</span>
@@ -648,7 +648,7 @@
   <div id="resetModal" class="modal-mask" role="dialog" aria-modal="true">
     <div class="modal-sheet max-w-sm">
       <div class="text-base font-bold mb-1.5">恢复初始默认预设？</div>
-      <div class="text-xs mb-4" style="color: var(--sub);">将恢复为初始的 23 个内置策略组（含默认保留未开的 Disney+、Paramount+、美国家宽）及默认规则排序，你的 Gist Token 不会被清除。</div>
+      <div class="text-xs mb-4" style="color: var(--sub);">将恢复为初始的 22 个内置策略组（含默认保留未开的 Disney+、Paramount+）及默认规则排序，你的 Gist Token 不会被清除。</div>
       <div class="flex justify-end gap-2">
         <button type="button" id="btnCancelReset" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--pill-bg); color: var(--fg);">取消</button>
         <button type="button" id="btnConfirmReset" class="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer" style="background: #ef4444;">确认恢复</button>
@@ -1221,22 +1221,6 @@
               "DOMAIN-SUFFIX,acast.com",
               "DOMAIN-SUFFIX,pippa.io"
             ]
-          },
-          {
-            id: "home_us",
-            name: "美国家宽",
-            category: "个人专属",
-            enabled: false,
-            locked: false,
-            badgeText: "家宽",
-            badgeColor: "#0369a1",
-            iconUrl: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png",
-            nodeFilter: "isp",
-            firstOption: "nodes_only",
-            includeDirect: false,
-            ruleTier: 10,
-            rulesets: [],
-            extraRules: []
           },
           {
             id: "domestic",
@@ -2096,7 +2080,7 @@
         document.getElementById("resetModal").classList.remove("open");
         renderGroupsGrid();
         renderCustomRulesTab();
-        showToast("已恢复 23 个默认策略组预设");
+        showToast("已恢复 22 个默认策略组预设");
       });
 
       // Clipboard helper with fallback

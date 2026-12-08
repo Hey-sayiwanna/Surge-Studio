@@ -6,7 +6,8 @@ Surge iOS / iPadOS / macOS 可视化策略组开关、每日自动更新规则�
 
 ### 2026-12-08
 
-- **v1**：首发上线。内置 23 个完整策略组（含默认保留待命的 `Disney+`、`Paramount+`、`美国家宽`，以及支持直接单选任意节点的 `漏网之鱼`），集成 HotKids + Sukka + Loyalsoldier 每日自动更新规则集、Surge 官方配置语法校验接口与私密 GitHub Gist 固定 Raw 托管热更新。
+- **v2**：改为零 Node / `npx` 依赖的纯 `git` + `gh` 自动开启 GitHub Pages 一键部署（自动兼容未安装本地 Node.js 的 Mac 环境），并移除半成品「美国家宽」占位项，精简为 22 个内置策略组。
+- **v1**：首发上线。内置完整策略组（含默认保留待命的 `Disney+`、`Paramount+`，以及支持直接单选任意节点的 `漏网之鱼`），集成 HotKids + Sukka + Loyalsoldier 每日自动更新规则集、Surge 官方配置语法校验接口与私密 GitHub Gist 固定 Raw 托管热更新。
 
 ## 文件说明
 
