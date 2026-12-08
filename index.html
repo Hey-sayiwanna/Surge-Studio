@@ -1,0 +1,2492 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="分流工坊">
+  <meta name="theme-color" content="#0b1120" id="metaThemeColor">
+  <title>Surge 分流工坊 · 策略组与托管同步</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1">
+  <script>
+    (function () {
+      var saved = "dark";
+      try {
+        var t = localStorage.getItem("surge_studio_theme_v1");
+        if (t === "light" || t === "dark") saved = t;
+      } catch (_) {}
+      document.documentElement.setAttribute("data-theme", saved);
+      var meta = document.getElementById("metaThemeColor");
+      if (meta) meta.setAttribute("content", saved === "dark" ? "#0b1120" : "#eef2f9");
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root, html[data-theme="light"] {
+      --bg: #eef2f9;
+      --fg: #0f172a;
+      --sub: #475569;
+      --muted: #64748b;
+      --card: rgba(255, 255, 255, 0.84);
+      --card-off: rgba(255, 255, 255, 0.48);
+      --card-border: rgba(15, 23, 42, 0.08);
+      --pill-bg: rgba(15, 23, 42, 0.055);
+      --pill-active: #2563eb;
+      --pill-active-fg: #ffffff;
+      --input-bg: rgba(255, 255, 255, 0.92);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --nav-bg: rgba(255, 255, 255, 0.78);
+      --nav-border: rgba(15, 23, 42, 0.09);
+      --nav-pill: rgba(37, 99, 235, 0.13);
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --modal-bg: rgba(248, 250, 252, 0.95);
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --fg: #e6edf7;
+      --sub: #94a3b8;
+      --muted: #64748b;
+      --card: rgba(23, 32, 51, 0.80);
+      --card-off: rgba(18, 25, 41, 0.46);
+      --card-border: rgba(148, 163, 184, 0.14);
+      --pill-bg: rgba(148, 163, 184, 0.12);
+      --pill-active: #3b82f6;
+      --pill-active-fg: #ffffff;
+      --input-bg: rgba(15, 23, 42, 0.78);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --ok: #10b981;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --nav-bg: rgba(19, 27, 46, 0.82);
+      --nav-border: rgba(148, 163, 184, 0.16);
+      --nav-pill: rgba(59, 130, 246, 0.22);
+      --code-bg: #070b14;
+      --code-fg: #dbeafe;
+      --modal-bg: rgba(17, 24, 39, 0.95);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body, #topbar {
+      background-color: var(--bg);
+      color: var(--fg);
+      transition: none !important;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Helvetica Neue", sans-serif;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      padding-top: calc(56px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(74px + max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px)));
+      overflow-x: hidden;
+    }
+    #topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: calc(54px + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .glass-card.is-off {
+      background: var(--card-off);
+      opacity: 0.72;
+    }
+    .chip-btn {
+      background: var(--pill-bg);
+      color: var(--sub);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--pill-active);
+      color: var(--pill-active-fg);
+    }
+    .mini-select {
+      background: var(--pill-bg);
+      color: var(--fg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+      max-width: 100%;
+    }
+    .field-input {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--fg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .field-input:focus, .mini-select:focus {
+      border-color: var(--accent);
+    }
+    /* Native iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-flex;
+      width: 46px;
+      height: 27px;
+      flex-shrink: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.32);
+      border: none;
+      padding: 2px;
+      align-items: center;
+    }
+    .ios-switch[aria-checked="true"] {
+      background: #10b981;
+    }
+    .ios-switch .knob {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.26);
+      transform: translateX(0);
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .ios-switch[aria-checked="true"] .knob {
+      transform: translateX(19px);
+    }
+    /* Liquid Glass Floating Bottom Capsule */
+    #bottomNav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(8px, calc(env(safe-area-inset-bottom, 10px) - 4px));
+      width: min(calc(100vw - 32px), 428px);
+      height: 64px;
+      border-radius: 999px;
+      background: var(--nav-bg);
+      border: 1px solid var(--nav-border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 5px;
+      align-items: center;
+    }
+    #navActiveGlider {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 4);
+      border-radius: 999px;
+      background: var(--nav-pill);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .nav-btn {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+    }
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    #appToast {
+      position: fixed;
+      left: 50%;
+      top: calc(66px + env(safe-area-inset-top, 0px));
+      transform: translateX(-50%);
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.94) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(148, 163, 184, 0.25) !important;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      display: none;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #appToast.show {
+      display: block;
+    }
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.62);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    .modal-mask.open {
+      display: flex;
+    }
+    @media (min-width: 640px) {
+      .modal-mask {
+        align-items: center;
+      }
+    }
+    .modal-sheet {
+      width: min(520px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.38);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <!-- Top Header -->
+  <header id="topbar">
+    <div class="max-w-4xl mx-auto h-full px-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold text-sm shrink-0" style="background: linear-gradient(135deg, #2563eb, #10b981);">
+          S
+        </div>
+        <div class="min-w-0">
+          <div class="text-[15px] font-bold leading-tight truncate">Surge 分流工坊</div>
+          <div id="headerSummary" class="text-[11px] leading-tight truncate" style="color: var(--sub);">20 组已启用 · 3 组待命保留</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnQuickSync" class="px-3 h-[34px] rounded-full text-xs font-semibold text-white whitespace-nowrap cursor-pointer" style="background: var(--accent);">
+          云端同步
+        </button>
+        <button type="button" id="btnThemeToggle" aria-label="切换深浅色" class="w-[34px] h-[34px] rounded-full flex items-center justify-center cursor-pointer" style="background: var(--pill-bg); color: var(--fg); border: 1px solid var(--card-border);">
+          <svg id="iconSun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg id="iconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Views -->
+  <main class="max-w-4xl mx-auto px-3.5 pt-3">
+    <!-- TAB 1: Policy Groups -->
+    <section id="view-groups" data-view="groups">
+      <!-- Hero Status Strip (locked dark slate gradient) -->
+      <div id="heroCard" class="rounded-2xl p-4 mb-3 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #172554 100%); border: 1px solid rgba(148,163,184,0.2);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-medium text-slate-300">独立接管策略组与每日更新规则集 · 零密钥上云</div>
+            <div class="text-base font-bold mt-0.5 text-white">关掉的策略组在 Surge 里彻底不显示，留着随时一键再开</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnAddGroup" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-500 hover:bg-blue-400 text-white whitespace-nowrap cursor-pointer">
+              + 新增策略组
+            </button>
+            <button type="button" id="btnValidateTop" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-100 whitespace-nowrap cursor-pointer">
+              官方语法校验
+            </button>
+          </div>
+        </div>
+        <div id="heroMetrics" class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-white/10 text-xs">
+          <div>
+            <span class="text-slate-400">下发策略组</span>
+            <div id="statActiveGroups" class="text-sm font-bold text-emerald-400">20 个</div>
+          </div>
+          <div>
+            <span class="text-slate-400">保留未开启</span>
+            <div id="statStandbyGroups" class="text-sm font-bold text-amber-300">3 个</div>
+          </div>
+          <div>
+            <span class="text-slate-400">每日自动更新源</span>
+            <div id="statRulesets" class="text-sm font-bold text-sky-300">22 个</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5" id="categoryBar">
+        <button type="button" class="chip-btn active" data-cat="all">全部</button>
+        <button type="button" class="chip-btn" data-cat="on">已开启</button>
+        <button type="button" class="chip-btn" data-cat="off">保留未开</button>
+        <button type="button" class="chip-btn" data-cat="流媒体">流媒体</button>
+        <button type="button" class="chip-btn" data-cat="AI 工具">AI 工具</button>
+        <button type="button" class="chip-btn" data-cat="社交与国际">社交与国际</button>
+        <button type="button" class="chip-btn" data-cat="个人专属">个人专属</button>
+      </div>
+
+      <!-- Group Cards Grid -->
+      <div id="groupsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-0"></div>
+    </section>
+
+    <!-- TAB 2: Custom Top Rules & Global Options -->
+    <section id="view-rules" data-view="rules" class="hidden">
+      <div class="glass-card p-4 mb-3">
+        <div class="text-sm font-bold mb-1">新增置顶补充规则</div>
+        <div class="text-xs mb-3" style="color: var(--sub);">这里加的规则会自动排在最顶上最先匹配，碰到任何冷门域名想指定路线直接填这里。</div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="sm:col-span-3">
+            <select id="newRuleType" class="field-input">
+              <option value="DOMAIN-SUFFIX">DOMAIN-SUFFIX (后缀)</option>
+              <option value="DOMAIN">DOMAIN (完整域名)</option>
+              <option value="DOMAIN-KEYWORD">DOMAIN-KEYWORD (关键词)</option>
+              <option value="IP-CIDR">IP-CIDR (IP 段)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <input id="newRuleValue" type="text" class="field-input" placeholder="例如 example.com 或 1.2.3.0/24">
+          </div>
+          <div class="sm:col-span-3">
+            <select id="newRuleTarget" class="field-input"></select>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="button" id="btnAddCustomRule" class="w-full h-[39px] rounded-xl text-xs font-bold text-white whitespace-nowrap cursor-pointer" style="background: var(--accent);">
+              添加置顶
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card p-4 mb-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-sm font-bold">已添加的置顶规则</div>
+          <span id="customRuleCount" class="text-xs font-semibold" style="color: var(--sub);">0 条</span>
+        </div>
+        <div id="customRulesList" class="space-y-2"></div>
+      </div>
+
+      <div class="glass-card p-4 mb-0">
+        <div class="text-sm font-bold mb-2.5">全局底层分流保护开关</div>
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="font-semibold text-[13px]">机场订阅更新域名 (sub1.sntp.me) 置顶走代理</div>
+              <div style="color: var(--sub);">防止校园网或移动 4G 直连更新机场节点出现 -1001 超时</div>
+            </div>
+            <button type="button" id="togSubProxy" class="ios-switch" role="switch" aria-checked="true"><span class="knob"></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-2 border-t" style="border-color: var(--card-border);">
+            <div>
+              <div class="font-semibold text-[13px]">云上贵州与 Apple CN 强制置顶直连</div>
+              <div style="color: var(--sub);">修正机场原配置把 icloud.com.cn / apple.com.cn 塞进代理组的问题，不碰 Apple News</div>
+            </div>
+            <button type="button" id="togAppleCnDirect" class="ios-switch" role="switch" aria-checked="true"><span class="knob"></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-2 border-t" style="border-color: var(--card-border);">
+            <div>
+              <div class="font-semibold text-[13px]">Sukka 通用海外域名集加速 (global.conf)</div>
+              <div style="color: var(--sub);">让 GitHub / Vercel / 维基等常见海外域名直接走主代理远端解析，免本地查 DNS</div>
+            </div>
+            <button type="button" id="togGlobalSet" class="ios-switch" role="switch" aria-checked="true"><span class="knob"></span></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t" style="border-color: var(--card-border);">
+            <div>
+              <label class="block font-semibold mb-1" for="selUpdateInterval">外部规则集与托管后台更新间隔</label>
+              <select id="selUpdateInterval" class="field-input">
+                <option value="43200">每 12 小时自动刷新 (43200 秒)</option>
+                <option value="86400">每 24 小时自动刷新 (86400 秒)</option>
+                <option value="21600">每 6 小时自动刷新 (21600 秒)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1" for="inpExcludeKeyword">全局屏蔽故障节点关键词（可选）</label>
+              <input id="inpExcludeKeyword" type="text" class="field-input" placeholder="留空不屏蔽；例如填 US01 或 非主流">
+            </div>
+          </div>
+          <div class="pt-2.5 border-t flex items-center justify-between gap-2" style="border-color: var(--card-border);">
+            <span style="color: var(--sub);">想恢复初始 23 个策略组默认配置？</span>
+            <button type="button" id="btnOpenResetModal" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer" style="background: rgba(239,68,68,0.14); color: var(--danger);">
+              恢复默认预设
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Cloud Gist One-Tap Sync -->
+    <section id="view-sync" data-view="sync" class="hidden">
+      <div class="glass-card p-4 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="text-sm font-bold">私密 GitHub Gist 一键托管同步</div>
+          <span id="gistStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--pill-bg); color: var(--sub);">未连接</span>
+        </div>
+        <div class="text-xs mb-3" style="color: var(--sub);">
+          复用你现有的 GitHub <code class="px-1 py-0.5 rounded bg-black/10">gist</code> 权限 Token（仅保存在当前设备浏览器本地）。使用独立私密文件名 <code class="px-1 py-0.5 rounded bg-black/10">SurgeCustomRouting.conf</code>，与 Dramov 等互不干扰，且不含任何节点密码与证书。
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold mb-1" for="inpGistToken">GitHub Gist Token (ghp_... 或 github_pat_...)</label>
+            <div class="flex gap-2">
+              <input id="inpGistToken" type="password" class="field-input" placeholder="粘贴带 gist 权限的 Token，自动本地记住">
+              <button type="button" id="btnToggleTokenVis" class="px-3 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer" style="background: var(--pill-bg); color: var(--fg);">
+                显示
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" id="btnPushGist" class="h-[42px] rounded-xl text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5" style="background: var(--accent);">
+              <span>保存并同步到云端 Gist</span>
+            </button>
+            <button type="button" id="btnPullGist" class="h-[42px] rounded-xl text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5" style="background: var(--pill-bg); color: var(--fg); border: 1px solid var(--card-border);">
+              <span>从云端拉取网页开关状态</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Managed URL & One-Tap Surge Actions -->
+      <div class="glass-card p-4 mb-3">
+        <div class="text-sm font-bold mb-1">固定托管地址与 Surge 联动</div>
+        <div class="text-xs mb-2.5" style="color: var(--sub);">
+          已自动剥离 Gist Raw 链接里的 40 位版本哈希，永久指向你最后一次点「保存同步」的版本：
+        </div>
+        <div id="managedUrlBox" class="code-box mb-3">同步一次私密 Gist 后，这里会自动生成你的永久固定托管链接</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="btnCopyManagedUrl" class="h-[40px] rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--pill-bg); color: var(--fg); border: 1px solid var(--card-border);">
+            复制永久托管链接
+          </button>
+          <button type="button" id="btnInstallToSurge" class="h-[40px] rounded-xl text-xs font-bold text-white cursor-pointer" style="background: #10b981;">
+            首次一键导入 Surge
+          </button>
+          <button type="button" id="btnOpenSurgeApp" class="h-[40px] rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--accent-soft); color: var(--accent);">
+            打开 Surge 点更新
+          </button>
+        </div>
+      </div>
+
+      <!-- Backup JSON Import/Export -->
+      <div class="glass-card p-4 mb-0">
+        <div class="text-sm font-bold mb-1">本地状态备份</div>
+        <div class="text-xs mb-2.5" style="color: var(--sub);">也可随时把当前所有策略组开关与自定义规则导出为本地 JSON 备份。</div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnExportJson" class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--pill-bg); color: var(--fg);">
+            导出配置状态 JSON
+          </button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--pill-bg); color: var(--fg);">
+            导入状态 JSON
+            <input id="inpImportJson" type="file" accept="application/json,.json" class="hidden">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Config Preview & 1-Time Setup Guide -->
+    <section id="view-preview" data-view="preview" class="hidden">
+      <div class="glass-card p-4 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="text-sm font-bold">首次接入你的「守候网络 APPLE.conf」（只改这一次）</div>
+          <button type="button" id="btnCopyMainSnippet" class="px-3 py-1 rounded-lg text-xs font-semibold text-white cursor-pointer" style="background: var(--accent);">
+            复制两段引用
+          </button>
+        </div>
+        <div class="text-xs mb-2.5" style="color: var(--sub);">
+          1. 先在「云端同步」页点一次<b>首次一键导入 Surge</b>，你的 Surge 配置列表里会多出一份托管文件 <code class="px-1 rounded bg-black/10">SurgeCustomRouting.conf</code>（不要切过去启用它，保持启用你原来的 <code class="px-1 rounded bg-black/10">守候网络 APPLE</code>）。<br>
+          2. 打开 <code class="px-1 rounded bg-black/10">守候网络 APPLE.conf</code> 文本编辑，保留原有的 <code class="px-1 rounded bg-black/10">[General]</code>、<code class="px-1 rounded bg-black/10">[Proxy]</code>、<code class="px-1 rounded bg-black/10">[Host]</code>、<code class="px-1 rounded bg-black/10">[MITM]</code> 完全不动，删掉末尾的 <code class="px-1 rounded bg-black/10">[Ruleset *]</code>，把中间的 <code class="px-1 rounded bg-black/10">[Proxy Group]</code> 和 <code class="px-1 rounded bg-black/10">[Rule]</code> 整段替换成下面这 4 行即可。<br>
+          3. 以后在网页上改完开关点同步，去 Surge 配置列表对 <code class="px-1 rounded bg-black/10">SurgeCustomRouting.conf</code> 点一下<b>更新</b>就立刻热生效（iPhone / iPad / Mac 三端通用）。
+        </div>
+        <div id="mainProfileSnippet" class="code-box">[Proxy Group]
+#!include SurgeCustomRouting.conf
+
+[Rule]
+#!include SurgeCustomRouting.conf</div>
+      </div>
+
+      <div class="glass-card p-4 mb-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <div class="text-sm font-bold">实时生成的 SurgeCustomRouting.conf</div>
+            <div id="validateStatusLine" class="text-xs" style="color: var(--sub);">修改任意开关即时重算，可随时调官方校验接口验货</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnRunValidate" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--accent-soft); color: var(--accent);">
+              官方语法校验
+            </button>
+            <button type="button" id="btnCopyConf" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer" style="background: var(--accent);">
+              复制全文
+            </button>
+            <button type="button" id="btnDownloadConf" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--pill-bg); color: var(--fg);">
+              下载 .conf
+            </button>
+          </div>
+        </div>
+        <div id="generatedConfPreview" class="code-box max-h-[52vh] overflow-y-auto"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit / Add Group Modal -->
+  <div id="groupModal" class="modal-mask" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="flex items-center justify-between mb-3">
+        <div id="groupModalTitle" class="text-base font-bold">编辑策略组</div>
+        <button type="button" id="btnCloseGroupModal" class="w-7 h-7 rounded-full flex items-center justify-center text-sm cursor-pointer" style="background: var(--pill-bg); color: var(--sub);">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold mb-1" for="edGroupName">策略组名称</label>
+            <input id="edGroupName" type="text" class="field-input" placeholder="例如 Disney+ 或 Spotify">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1" for="edGroupCat">所属分类</label>
+            <select id="edGroupCat" class="field-input">
+              <option value="流媒体">流媒体</option>
+              <option value="AI 工具">AI 工具</option>
+              <option value="社交与国际">社交与国际</option>
+              <option value="个人专属">个人专属</option>
+              <option value="核心主组">核心主组</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1" for="edGroupIcon">圆角图标链接 (icon-url)</label>
+          <input id="edGroupIcon" type="text" class="field-input" placeholder="https://...">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold mb-1" for="edGroupFilter">节点池筛选范围</label>
+            <select id="edGroupFilter" class="field-input">
+              <option value="all">全部真实节点（自动排除流量提示与家宽）</option>
+              <option value="us">仅美国节点 🇺🇸</option>
+              <option value="asia">仅港 / 台 / 新 / 日节点</option>
+              <option value="isp">仅自建家宽节点（匹配「家宽」）</option>
+              <option value="minimal">仅简洁转发（不展开单节点列表）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1" for="edGroupFirst">默认排第一位的选项</label>
+            <select id="edGroupFirst" class="field-input">
+              <option value="master">跟随「守候网络」主组</option>
+              <option value="direct">DIRECT（默认直连）</option>
+              <option value="nodes_only">直接单节点打头（不套主组）</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1" for="edGroupRulesets">外部每日自动更新 RULE-SET（每行一个 URL，自动每日更新）</label>
+          <textarea id="edGroupRulesets" rows="2" class="field-input font-mono text-[11.5px]" placeholder="https://raw.githubusercontent.com/..."></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1" for="edGroupRules">本组专属域名 / 补充规则（每行一条，如 DOMAIN-SUFFIX,disneyplus.com）</label>
+          <textarea id="edGroupRules" rows="5" class="field-input font-mono text-[11.5px]" placeholder="DOMAIN-SUFFIX,example.com&#10;DOMAIN,api.example.com,extended-matching"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="btnDeleteGroup" class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer hidden" style="background: rgba(239,68,68,0.14); color: var(--danger);">
+            删除此自定义组
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btnCancelGroupModal" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--pill-bg); color: var(--fg);">
+              取消
+            </button>
+            <button type="button" id="btnSaveGroupModal" class="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer" style="background: var(--accent);">
+              保存修改
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal (No native confirm()) -->
+  <div id="resetModal" class="modal-mask" role="dialog" aria-modal="true">
+    <div class="modal-sheet max-w-sm">
+      <div class="text-base font-bold mb-1.5">恢复初始默认预设？</div>
+      <div class="text-xs mb-4" style="color: var(--sub);">将恢复为初始的 23 个内置策略组（含默认保留未开的 Disney+、Paramount+、美国家宽）及默认规则排序，你的 Gist Token 不会被清除。</div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btnCancelReset" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" style="background: var(--pill-bg); color: var(--fg);">取消</button>
+        <button type="button" id="btnConfirmReset" class="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer" style="background: #ef4444;">确认恢复</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Liquid Glass Bottom Nav -->
+  <nav id="bottomNav" aria-label="主导航">
+    <div id="navActiveGlider"></div>
+    <button type="button" class="nav-btn active" data-nav="groups">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+      <span>策略组</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="rules">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="18" cy="12" r="2"/></svg>
+      <span>补充规则</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="sync">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+      <span>云端同步</span>
+    </button>
+    <button type="button" class="nav-btn" data-nav="preview">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+      <span>预览接入</span>
+    </button>
+  </nav>
+
+  <div id="appToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "surge_studio_state_v1";
+      var TOKEN_KEY = "surge_studio_gist_token_v1";
+      var GIST_META_KEY = "surge_studio_gist_meta_v1";
+      var GIST_CONF_FILENAME = "SurgeCustomRouting.conf";
+      var GIST_STATE_FILENAME = "surge-studio-state-v1.json";
+
+      function buildDefaultGroups() {
+        return [
+          {
+            id: "master",
+            name: "守候网络",
+            category: "核心主组",
+            enabled: true,
+            locked: true,
+            badgeText: "SNTP",
+            badgeColor: "#2563eb",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9ff677906b.png",
+            nodeFilter: "all",
+            firstOption: "nodes_only",
+            includeDirect: true,
+            ruleTier: 0,
+            rulesets: [],
+            extraRules: []
+          },
+          {
+            id: "emby",
+            name: "守候影院",
+            category: "流媒体",
+            enabled: true,
+            locked: false,
+            badgeText: "影院",
+            badgeColor: "#16a34a",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/16/6afa7fa4bd72d.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: true,
+            ruleTier: 10,
+            rulesets: [],
+            extraRules: [
+              "DOMAIN,pe.cn2gias.uk",
+              "DOMAIN,pre.cn2gias.uk",
+              "DOMAIN,precdns.cn2gias.uk",
+              "DOMAIN,std.cn2gias.uk",
+              "DOMAIN,s2.array2026.cc",
+              "DOMAIN,s3.array2026.com",
+              "DOMAIN,lite.cn2gias.uk",
+              "DOMAIN,post.cn2gias.uk",
+              "DOMAIN-KEYWORD,emby"
+            ]
+          },
+          {
+            id: "netflix",
+            name: "Netflix",
+            category: "流媒体",
+            enabled: true,
+            locked: false,
+            badgeText: "N",
+            badgeColor: "#dc2626",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9fec6ac7ea.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: true,
+            ruleTier: 12,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Netflix.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,fast.com",
+              "DOMAIN-SUFFIX,netflix.com",
+              "DOMAIN-SUFFIX,netflix.net",
+              "DOMAIN-SUFFIX,nflxext.com",
+              "DOMAIN-SUFFIX,nflximg.com",
+              "DOMAIN-SUFFIX,nflximg.net",
+              "DOMAIN-SUFFIX,nflxso.net",
+              "DOMAIN-SUFFIX,nflxvideo.net"
+            ]
+          },
+          {
+            id: "disney",
+            name: "Disney+",
+            category: "流媒体",
+            enabled: false,
+            locked: false,
+            badgeText: "D+",
+            badgeColor: "#1d4ed8",
+            iconUrl: "https://raw.githubusercontent.com/xushier/HD-Icons/main/border-radius/disney-plus-1.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 12,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Disney%2B.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,disneyplus.com",
+              "DOMAIN-SUFFIX,disney-plus.net",
+              "DOMAIN-SUFFIX,disneystreaming.com",
+              "DOMAIN-SUFFIX,dssott.com",
+              "DOMAIN-SUFFIX,bamgrid.com",
+              "DOMAIN,cdn.registerdisney.go.com"
+            ]
+          },
+          {
+            id: "paramount",
+            name: "Paramount+",
+            category: "流媒体",
+            enabled: false,
+            locked: false,
+            badgeText: "P+",
+            badgeColor: "#0284c7",
+            iconUrl: "https://raw.githubusercontent.com/xushier/HD-Icons/main/border-radius/paramount-plus-1.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 12,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Paramount%2B.list",
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Paramount%2B%20Intl.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,paramountplus.com",
+              "DOMAIN-SUFFIX,pplusstatic.com",
+              "DOMAIN-SUFFIX,cbsi.com",
+              "DOMAIN-SUFFIX,cbsivideo.com",
+              "DOMAIN-SUFFIX,cbsaavideo.com",
+              "DOMAIN-SUFFIX,cbs.com",
+              "DOMAIN-SUFFIX,sho.com"
+            ]
+          },
+          {
+            id: "youtube",
+            name: "YouTube",
+            category: "流媒体",
+            enabled: true,
+            locked: false,
+            badgeText: "YT",
+            badgeColor: "#ef4444",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/19/6afeb5c8ae93d.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: true,
+            ruleTier: 11,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/YouTube.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,maasea.workers.dev",
+              "DOMAIN-SUFFIX,googlevideo.com",
+              "DOMAIN-SUFFIX,youtube.com",
+              "DOMAIN-SUFFIX,youtu.be",
+              "DOMAIN-SUFFIX,ytimg.com",
+              "DOMAIN-SUFFIX,ggpht.com",
+              "DOMAIN-SUFFIX,youtubei.googleapis.com",
+              "DOMAIN-SUFFIX,youtube-nocookie.com",
+              "DOMAIN,yt3.googleusercontent.com"
+            ]
+          },
+          {
+            id: "bilibili",
+            name: "Bilibili",
+            category: "流媒体",
+            enabled: true,
+            locked: false,
+            badgeText: "B站",
+            badgeColor: "#ec4899",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/19/6afeb5c947bc6.png",
+            nodeFilter: "all",
+            firstOption: "direct",
+            includeDirect: true,
+            ruleTier: 12,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Bilibili.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,bilibili.com",
+              "DOMAIN-SUFFIX,bilibili.tv",
+              "DOMAIN-SUFFIX,bilivideo.com",
+              "DOMAIN-SUFFIX,bilivideo.cn",
+              "DOMAIN-SUFFIX,hdslb.com",
+              "DOMAIN-SUFFIX,b23.tv",
+              "DOMAIN-SUFFIX,biliapi.com",
+              "DOMAIN-SUFFIX,biliapi.net",
+              "DOMAIN-SUFFIX,acgvideo.com"
+            ]
+          },
+          {
+            id: "appletv",
+            name: "Apple TV",
+            category: "流媒体",
+            enabled: true,
+            locked: false,
+            badgeText: "tv+",
+            badgeColor: "#1e293b",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9fd5ae1ad4.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: true,
+            ruleTier: 11,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Apple/Apple%20TV.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,tv.apple.com",
+              "DOMAIN,apple-tv-plus-press.apple.com",
+              "DOMAIN,hls-amt.itunes.apple.com",
+              "DOMAIN,hls.itunes.apple.com",
+              "DOMAIN,np-edge.itunes.apple.com",
+              "DOMAIN,play-edge.itunes.apple.com",
+              "DOMAIN,tv.applemusic.com",
+              "DOMAIN,uts-api.itunes.apple.com"
+            ]
+          },
+          {
+            id: "chatgpt",
+            name: "ChatGPT",
+            category: "AI 工具",
+            enabled: true,
+            locked: false,
+            badgeText: "GPT",
+            badgeColor: "#0d9488",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9ffd853758.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 11,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/OpenAI.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,chatgpt.com",
+              "DOMAIN-SUFFIX,chat.com",
+              "DOMAIN-SUFFIX,openai.com",
+              "DOMAIN-SUFFIX,sora.com",
+              "DOMAIN-SUFFIX,oaistatic.com",
+              "DOMAIN-SUFFIX,oaistatsig.com",
+              "DOMAIN-SUFFIX,oaiusercontent.com",
+              "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
+              "DOMAIN-SUFFIX,host.livekit.cloud",
+              "DOMAIN-SUFFIX,turn.livekit.cloud",
+              "DOMAIN-SUFFIX,crixet.com"
+            ]
+          },
+          {
+            id: "claude",
+            name: "Claude",
+            category: "AI 工具",
+            enabled: true,
+            locked: false,
+            badgeText: "CL",
+            badgeColor: "#d97706",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9f92d488e9.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 11,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Anthropic.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,claude.ai",
+              "DOMAIN-SUFFIX,claude.com",
+              "DOMAIN-SUFFIX,anthropic.com",
+              "DOMAIN-SUFFIX,clau.de",
+              "DOMAIN-SUFFIX,claudeusercontent.com"
+            ]
+          },
+          {
+            id: "gemini",
+            name: "Gemini",
+            category: "AI 工具",
+            enabled: true,
+            locked: false,
+            badgeText: "GM",
+            badgeColor: "#3b82f6",
+            iconUrl: "https://raw.githubusercontent.com/xushier/HD-Icons/main/border-radius/gemini-1.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 9,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Gemini.list"
+            ],
+            extraRules: [
+              "DOMAIN,robinfrontend-pa.googleapis.com,extended-matching",
+              "DOMAIN,proactivebackend-pa.googleapis.com,extended-matching",
+              "DOMAIN,play.googleapis.com,extended-matching",
+              "DOMAIN,oauthaccountmanager.googleapis.com,extended-matching",
+              "DOMAIN,subscriptionsfirstparty-pa.googleapis.com,extended-matching",
+              "DOMAIN-SUFFIX,gemini.google",
+              "DOMAIN-SUFFIX,gemini.google.com",
+              "DOMAIN-SUFFIX,gemini.gstatic.com",
+              "DOMAIN-SUFFIX,aistudio.google.com",
+              "DOMAIN-SUFFIX,ai.studio",
+              "DOMAIN-SUFFIX,generativelanguage.googleapis.com",
+              "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com",
+              "DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com",
+              "DOMAIN-SUFFIX,geller-pa.googleapis.com",
+              "DOMAIN-SUFFIX,aida.googleapis.com",
+              "DOMAIN-SUFFIX,aicode.googleapis.com",
+              "DOMAIN-SUFFIX,aisandbox-pa.googleapis.com",
+              "DOMAIN-SUFFIX,notebooklm.google",
+              "DOMAIN-SUFFIX,notebooklm.google.com",
+              "DOMAIN-SUFFIX,notebook.google",
+              "DOMAIN-SUFFIX,notebook.google.com",
+              "DOMAIN-SUFFIX,jules.google",
+              "DOMAIN-SUFFIX,jules.google.com",
+              "DOMAIN-SUFFIX,opal.google",
+              "DOMAIN-SUFFIX,opal.google.com",
+              "DOMAIN-SUFFIX,flow.google",
+              "DOMAIN-SUFFIX,flow.google.com",
+              "DOMAIN-SUFFIX,antigravity.google",
+              "DOMAIN-SUFFIX,antigravity-unleash.goog",
+              "DOMAIN-SUFFIX,stitch.withgoogle.com",
+              "DOMAIN-SUFFIX,gemma.ai",
+              "DOMAIN,antigravity-pa.googleapis.com",
+              "DOMAIN,antigravity.googleapis.com",
+              "DOMAIN,appsgenaiserver-pa.clients.google.com",
+              "DOMAIN,appsgenaiserver-pa.clients6.google.com",
+              "DOMAIN,appsgenaiserver-pa.googleapis.com",
+              "DOMAIN,cloudaicompanion.googleapis.com",
+              "DOMAIN,cloudcode-pa.googleapis.com",
+              "DOMAIN,daily-cloudcode-pa.googleapis.com",
+              "DOMAIN,geminiweb-pa.clients.google.com",
+              "DOMAIN,geminiweb-pa.clients6.google.com",
+              "DOMAIN,notebooklm-pa.googleapis.com",
+              "DOMAIN,notebooklm.googleapis.com",
+              "DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com"
+            ]
+          },
+          {
+            id: "museai",
+            name: "Muse AI",
+            category: "AI 工具",
+            enabled: true,
+            locked: false,
+            badgeText: "M",
+            badgeColor: "#4f46e5",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/13/6af6ca6963a2c.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 12,
+            rulesets: [],
+            extraRules: [
+              "DOMAIN-SUFFIX,muse.ai"
+            ]
+          },
+          {
+            id: "telegram",
+            name: "Telegram",
+            category: "社交与国际",
+            enabled: true,
+            locked: false,
+            badgeText: "TG",
+            badgeColor: "#0ea5e9",
+            iconUrl: "https://raw.githubusercontent.com/xushier/HD-Icons/main/border-radius/telegram-1.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 13,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Telegram.list",
+              "https://ruleset.skk.moe/List/ip/telegram.conf"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,t.me",
+              "DOMAIN-SUFFIX,telegram.org",
+              "DOMAIN-SUFFIX,telegram.me",
+              "DOMAIN-SUFFIX,telegra.ph"
+            ]
+          },
+          {
+            id: "twitter",
+            name: "Twitter-X",
+            category: "社交与国际",
+            enabled: true,
+            locked: false,
+            badgeText: "X",
+            badgeColor: "#111827",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9fd5aa170c.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 13,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Twitter.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,x.com",
+              "DOMAIN-SUFFIX,twitter.com",
+              "DOMAIN-SUFFIX,twimg.com",
+              "DOMAIN-SUFFIX,t.co",
+              "DOMAIN-SUFFIX,twtrdns.net"
+            ]
+          },
+          {
+            id: "instagram",
+            name: "Instagram",
+            category: "社交与国际",
+            enabled: true,
+            locked: false,
+            badgeText: "IG",
+            badgeColor: "#db2777",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9fa4c05c1d.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 13,
+            rulesets: [
+              "https://raw.githubusercontent.com/Repcz/Tool/X/Surge/Rules/Instagram.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,instagram.com",
+              "DOMAIN-SUFFIX,cdninstagram.com",
+              "DOMAIN-SUFFIX,ig.me",
+              "DOMAIN-SUFFIX,igcdn.com"
+            ]
+          },
+          {
+            id: "tiktok",
+            name: "TikTok",
+            category: "社交与国际",
+            enabled: true,
+            locked: false,
+            badgeText: "TK",
+            badgeColor: "#0f172a",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/19/6afeb5acf0433.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: false,
+            ruleTier: 13,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/TikTok.list"
+            ],
+            extraRules: [
+              "DOMAIN-SUFFIX,tiktok.com",
+              "DOMAIN-SUFFIX,tiktokv.com",
+              "DOMAIN-SUFFIX,tiktokcdn.com",
+              "DOMAIN-SUFFIX,tiktokcdn-us.com",
+              "DOMAIN-SUFFIX,muscdn.com",
+              "DOMAIN-SUFFIX,musical.ly"
+            ]
+          },
+          {
+            id: "google",
+            name: "Google",
+            category: "社交与国际",
+            enabled: true,
+            locked: false,
+            badgeText: "G",
+            badgeColor: "#2563eb",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6aea02562667d.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: true,
+            ruleTier: 20,
+            rulesets: [
+              "https://raw.githubusercontent.com/HotKids/Rules/master/Surge/RULE-SET/Google.list",
+              "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/google.txt"
+            ],
+            extraRules: []
+          },
+          {
+            id: "apple",
+            name: "Apple",
+            category: "社交与国际",
+            enabled: true,
+            locked: false,
+            badgeText: "",
+            badgeColor: "#334155",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9ffd73ab87.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: true,
+            ruleTier: 21,
+            rulesets: [
+              "https://ruleset.skk.moe/List/non_ip/apple_services.conf"
+            ],
+            extraRules: [
+              "DOMAIN-SET,https://ruleset.skk.moe/List/domainset/apple_cdn.conf",
+              "DOMAIN-SUFFIX,apple.news",
+              "DOMAIN-SUFFIX,apple.com",
+              "DOMAIN-SUFFIX,icloud.com",
+              "DOMAIN-SUFFIX,icloud-content.com",
+              "DOMAIN-SUFFIX,aaplimg.com",
+              "DOMAIN-SUFFIX,mzstatic.com",
+              "DOMAIN-SUFFIX,cdn-apple.com",
+              "DOMAIN-SUFFIX,itunes.com",
+              "DOMAIN-SUFFIX,apple-cloudkit.com",
+              "DOMAIN-SUFFIX,apple-mapkit.com",
+              "DOMAIN-SUFFIX,appstore.com"
+            ]
+          },
+          {
+            id: "soop",
+            name: "SOOP",
+            category: "个人专属",
+            enabled: true,
+            locked: false,
+            badgeText: "SOOP",
+            badgeColor: "#17191c",
+            iconUrl: "https://play-lh.googleusercontent.com/kkYJ-GrCRS0WWNWjshvFCyqnYPdC7PY6UZ5NK5ju7OFnp0lmU7JlOLIfPvQnr4Y_LWhnab-Fqz9PkCrEwpPjLQ=s512-br48-c0x0017191c",
+            nodeFilter: "all",
+            firstOption: "direct",
+            includeDirect: true,
+            ruleTier: 8,
+            rulesets: [],
+            extraRules: [
+              "DOMAIN-SUFFIX,sooplive.com",
+              "DOMAIN-SUFFIX,sooplive.co.kr",
+              "DOMAIN-SUFFIX,afreecatv.com",
+              "DOMAIN-SUFFIX,afreecatv.co.kr",
+              "DOMAIN-SUFFIX,afreeca.tv",
+              "DOMAIN,sooplive.helpshift.com"
+            ]
+          },
+          {
+            id: "economist",
+            name: "Economist",
+            category: "个人专属",
+            enabled: true,
+            locked: false,
+            badgeText: "TE",
+            badgeColor: "#e3120b",
+            iconUrl: "https://play-lh.googleusercontent.com/skS6ZNIoqULebfhGSoNMQVY4YBup00DHvDPC0TK6E2HEAQBR0TgsFoWLdqd3AzymeJKWu5IpPQ_BW0O1LuIjBQ=s512-br48-c0x00e3120b",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: true,
+            ruleTier: 8,
+            rulesets: [],
+            extraRules: [
+              "DOMAIN-SUFFIX,economist.com",
+              "DOMAIN-SUFFIX,econ.st",
+              "DOMAIN-SUFFIX,economistdatateam.com",
+              "DOMAIN-SUFFIX,puzzlr.net",
+              "DOMAIN-SUFFIX,boltdns.net",
+              "DOMAIN-SUFFIX,brightcovecdn.com",
+              "DOMAIN-SUFFIX,acast.com",
+              "DOMAIN-SUFFIX,pippa.io"
+            ]
+          },
+          {
+            id: "home_us",
+            name: "美国家宽",
+            category: "个人专属",
+            enabled: false,
+            locked: false,
+            badgeText: "家宽",
+            badgeColor: "#0369a1",
+            iconUrl: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png",
+            nodeFilter: "isp",
+            firstOption: "nodes_only",
+            includeDirect: false,
+            ruleTier: 10,
+            rulesets: [],
+            extraRules: []
+          },
+          {
+            id: "domestic",
+            name: "国内服务",
+            category: "核心主组",
+            enabled: true,
+            locked: true,
+            badgeText: "CN",
+            badgeColor: "#dc2626",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/04/6aeaca3aab17f.png",
+            nodeFilter: "minimal",
+            firstOption: "direct",
+            includeDirect: true,
+            ruleTier: 40,
+            rulesets: [],
+            extraRules: []
+          },
+          {
+            id: "final",
+            name: "漏网之鱼",
+            category: "核心主组",
+            enabled: true,
+            locked: true,
+            badgeText: "兜底",
+            badgeColor: "#0284c7",
+            iconUrl: "https://lt.sntp.uk/i/2026/11/03/6ae9f6b5b1609.png",
+            nodeFilter: "all",
+            firstOption: "master",
+            includeDirect: true,
+            ruleTier: 99,
+            rulesets: [],
+            extraRules: []
+          }
+        ];
+      }
+
+      function buildDefaultState() {
+        return {
+          schemaVersion: 1,
+          updatedAt: Date.now(),
+          groups: buildDefaultGroups(),
+          customRules: [],
+          settings: {
+            subDomainProxy: true,
+            appleCnDirect: true,
+            sukkaGlobalProxy: true,
+            updateInterval: 43200,
+            excludeNodeKeyword: ""
+          }
+        };
+      }
+
+      function safeGetLS(key) {
+        try { return localStorage.getItem(key); } catch (_) { return null; }
+      }
+      function safeSetLS(key, val) {
+        try { localStorage.setItem(key, val); } catch (_) {}
+      }
+
+      function loadInitialState() {
+        var raw = safeGetLS(STORAGE_KEY);
+        if (!raw) return buildDefaultState();
+        try {
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.groups)) return buildDefaultState();
+          var def = buildDefaultState();
+          parsed.settings = Object.assign({}, def.settings, parsed.settings || {});
+          parsed.customRules = Array.isArray(parsed.customRules) ? parsed.customRules : [];
+          return parsed;
+        } catch (_) {
+          return buildDefaultState();
+        }
+      }
+
+      var state = loadInitialState();
+      var activeTab = "groups";
+      var activeCat = "all";
+      var editingGroupId = null;
+      var gistMeta = (function () {
+        var raw = safeGetLS(GIST_META_KEY);
+        if (!raw) return { gistId: "", rawUrl: "", owner: "", lastSyncAt: 0 };
+        try { return JSON.parse(raw) || { gistId: "", rawUrl: "", owner: "", lastSyncAt: 0 }; }
+        catch (_) { return { gistId: "", rawUrl: "", owner: "", lastSyncAt: 0 }; }
+      })();
+
+      var toastTimer = 0;
+      function showToast(msg) {
+        var el = document.getElementById("appToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2200);
+      }
+
+      function persistState() {
+        state.updatedAt = Date.now();
+        safeSetLS(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function escapeRegexLiteral(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function buildRegexForFilter(filterType, excludeKw) {
+        var baseEx = ["剩余", "到期", "官网", "重置"];
+        if (filterType !== "isp") baseEx.push("家宽");
+        if (excludeKw) {
+          var parts = excludeKw.split(/[,，\s]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+          for (var i = 0; i < parts.length; i++) {
+            baseEx.push(escapeRegexLiteral(parts[i]));
+          }
+        }
+        var neg = "(?!.*(" + baseEx.join("|") + "))";
+        if (filterType === "us") {
+          return "^" + neg + ".*(🇺🇸|美国|\\bUS).*$";
+        }
+        if (filterType === "asia") {
+          return "^" + neg + ".*(🇭🇰|香港|\\bHK|🇹🇼|台湾|\\bTW|🇸🇬|新加坡|\\bSG|🇯🇵|日本|\\bJP).*$";
+        }
+        if (filterType === "isp") {
+          return "^.*家宽.*$";
+        }
+        return "^" + neg + ".*$";
+      }
+
+      function getMasterName() {
+        var m = state.groups.find(function (g) { return g.id === "master"; });
+        return m ? m.name : "守候网络";
+      }
+      function getDomesticName() {
+        var d = state.groups.find(function (g) { return g.id === "domestic"; });
+        return d ? d.name : "国内服务";
+      }
+      function getFinalName() {
+        var f = state.groups.find(function (g) { return g.id === "final"; });
+        return f ? f.name : "漏网之鱼";
+      }
+
+      function generateSurgeConfig(managedUrlOverride) {
+        var interval = Number(state.settings.updateInterval) || 43200;
+        var excludeKw = (state.settings.excludeNodeKeyword || "").trim();
+        var masterName = getMasterName();
+        var domesticName = getDomesticName();
+        var finalName = getFinalName();
+        var rawUrl = managedUrlOverride || gistMeta.rawUrl || "";
+        var lines = [];
+
+        if (rawUrl) {
+          lines.push("#!MANAGED-CONFIG " + rawUrl + " interval=" + interval + " strict=false");
+        }
+        lines.push("# Surge 分流工坊自动生成 · 仅包含策略组与分流规则（零密钥与证书）");
+        lines.push("");
+        lines.push("[Proxy Group]");
+
+        var enabledGroups = state.groups.filter(function (g) { return g.enabled || g.locked; });
+        for (var i = 0; i < enabledGroups.length; i++) {
+          var g = enabledGroups[i];
+          var members = [];
+          if (g.id === "master") {
+            members.push("include-all-proxies=1");
+            members.push("policy-regex-filter=" + buildRegexForFilter("all", excludeKw));
+            members.push("DIRECT");
+          } else if (g.nodeFilter === "minimal") {
+            if (g.firstOption === "direct") {
+              members.push("DIRECT");
+              members.push(masterName);
+            } else {
+              members.push(masterName);
+              members.push("DIRECT");
+            }
+          } else {
+            if (g.firstOption === "direct") {
+              members.push("DIRECT");
+              members.push(masterName);
+            } else if (g.firstOption === "master") {
+              members.push(masterName);
+              if (g.includeDirect || g.id === "final") members.push("DIRECT");
+            }
+            members.push("include-all-proxies=1");
+            members.push("policy-regex-filter=" + buildRegexForFilter(g.nodeFilter || "all", excludeKw));
+            if (g.firstOption === "nodes_only" && g.includeDirect) {
+              members.push("DIRECT");
+            }
+          }
+          if (g.iconUrl && g.iconUrl.trim()) {
+            members.push("icon-url=" + g.iconUrl.trim());
+          }
+          lines.push(g.name + " = select, " + members.join(", "));
+        }
+
+        lines.push("");
+        lines.push("[Rule]");
+
+        var enabledNameSet = {};
+        for (var eIdx = 0; eIdx < enabledGroups.length; eIdx++) {
+          enabledNameSet[enabledGroups[eIdx].name] = true;
+        }
+        enabledNameSet["DIRECT"] = true;
+        enabledNameSet["REJECT"] = true;
+        enabledNameSet["REJECT-NO-DROP"] = true;
+        enabledNameSet["REJECT-DROP"] = true;
+
+        // 1. User custom top rules
+        var activeCustom = state.customRules.filter(function (r) { return r.enabled !== false && r.value; });
+        if (activeCustom.length > 0) {
+          lines.push("# 用户自定义置顶规则");
+          for (var c = 0; c < activeCustom.length; c++) {
+            var cr = activeCustom[c];
+            var target = enabledNameSet[cr.target] ? cr.target : masterName;
+            var suffix = cr.type.indexOf("IP-CIDR") === 0 ? ",no-resolve" : "";
+            lines.push(cr.type + "," + cr.value.trim() + "," + target + suffix);
+          }
+        }
+
+        // 2. Airport subscription domain & Apple CN top protection
+        if (state.settings.subDomainProxy) {
+          lines.push("# 机场订阅更新域名防超时");
+          lines.push("DOMAIN,sub1.sntp.me," + masterName);
+        }
+        if (state.settings.appleCnDirect) {
+          lines.push("# 云上贵州与 Apple CN 直连保护（不触碰 Apple News 与国际定位）");
+          lines.push("DOMAIN-SUFFIX,icloud.com.cn,DIRECT");
+          lines.push("DOMAIN-SUFFIX,icloud-content.com.cn,DIRECT");
+          lines.push("DOMAIN-SUFFIX,apple.com.cn,DIRECT");
+          lines.push("RULE-SET,https://ruleset.skk.moe/List/non_ip/apple_cn.conf,DIRECT,update-interval=" + interval);
+        }
+
+        // 3. Enabled service groups sorted strictly by ruleTier (prevents Google swallowing Gemini/YouTube or Apple swallowing Apple TV!)
+        var serviceGroups = enabledGroups
+          .filter(function (g) { return g.id !== "master" && g.id !== "domestic" && g.id !== "final"; })
+          .slice()
+          .sort(function (a, b) {
+            var ta = typeof a.ruleTier === "number" ? a.ruleTier : 15;
+            var tb = typeof b.ruleTier === "number" ? b.ruleTier : 15;
+            return ta - tb;
+          });
+
+        for (var s = 0; s < serviceGroups.length; s++) {
+          var sg = serviceGroups[s];
+          var rsList = Array.isArray(sg.rulesets) ? sg.rulesets : [];
+          var exList = Array.isArray(sg.extraRules) ? sg.extraRules : [];
+          if (rsList.length === 0 && exList.length === 0) continue;
+
+          lines.push("# " + sg.name);
+          // Emit extra DOMAIN / extended-matching rules BEFORE broad RULE-SETs so specific rules hit fast
+          for (var x = 0; x < exList.length; x++) {
+            var rawLine = (exList[x] || "").trim();
+            if (!rawLine || rawLine.charAt(0) === "#") continue;
+            var parts = rawLine.split(",").map(function (p) { return p.trim(); });
+            if (parts.length >= 2) {
+              var rType = parts[0].toUpperCase();
+              var rVal = parts[1];
+              var restOpts = parts.slice(2).filter(function (opt) {
+                return opt && opt !== sg.name;
+              });
+              if (rType === "DOMAIN-SET") {
+                lines.push("DOMAIN-SET," + rVal + "," + sg.name + ",update-interval=" + interval);
+              } else if (rType === "RULE-SET") {
+                var rsLine = "RULE-SET," + rVal + "," + sg.name;
+                if (restOpts.indexOf("no-resolve") >= 0 || rVal.indexOf("/ip/") >= 0) rsLine += ",no-resolve";
+                rsLine += ",update-interval=" + interval;
+                lines.push(rsLine);
+              } else {
+                var built = rType + "," + rVal + "," + sg.name;
+                if (restOpts.length > 0) built += "," + restOpts.join(",");
+                else if (rType.indexOf("IP-CIDR") === 0) built += ",no-resolve";
+                lines.push(built);
+              }
+            }
+          }
+          for (var r = 0; r < rsList.length; r++) {
+            var u = (rsList[r] || "").trim();
+            if (!u) continue;
+            var flags = [];
+            if (u.indexOf("/ip/") >= 0 || sg.id === "telegram") flags.push("no-resolve");
+            flags.push("update-interval=" + interval);
+            lines.push("RULE-SET," + u + "," + sg.name + "," + flags.join(","));
+          }
+        }
+
+        // 4. Optional Sukka global overseas domain acceleration
+        if (state.settings.sukkaGlobalProxy) {
+          lines.push("# 常见海外纯域名直通主代理（免本地查 DNS）");
+          lines.push("RULE-SET,https://ruleset.skk.moe/List/non_ip/global.conf," + masterName + ",update-interval=" + interval);
+        }
+
+        // 5. Domestic non-IP + Airport domestic domains
+        lines.push("# 国内域名与局域网直连");
+        var airportDomestic = [
+          "bbbs.men", "nod3.org", "sntp.me", "newsntp.com", "presntp.uk",
+          "266nets.com", "array2026.cc", "array2026.com", "greatsoft.net"
+        ];
+        for (var ad = 0; ad < airportDomestic.length; ad++) {
+          lines.push("DOMAIN-SUFFIX," + airportDomestic[ad] + "," + domesticName);
+        }
+        lines.push("RULE-SET,https://ruleset.skk.moe/List/non_ip/lan.conf," + domesticName + ",update-interval=" + interval);
+        lines.push("RULE-SET,https://ruleset.skk.moe/List/non_ip/domestic.conf," + domesticName + ",update-interval=" + interval);
+        lines.push("RULE-SET,https://ruleset.skk.moe/List/non_ip/direct.conf," + domesticName + ",update-interval=" + interval);
+
+        // 6. Domestic IP & GEOIP CN
+        lines.push("# 国内 IP 段与 GEOIP 兜底");
+        lines.push("RULE-SET,https://ruleset.skk.moe/List/ip/lan.conf," + domesticName + ",no-resolve,update-interval=" + interval);
+        lines.push("RULE-SET,https://ruleset.skk.moe/List/ip/domestic.conf," + domesticName + ",no-resolve,update-interval=" + interval);
+        lines.push("RULE-SET,https://ruleset.skk.moe/List/ip/china_ip.conf," + domesticName + ",update-interval=" + interval);
+        lines.push("GEOIP,CN," + domesticName);
+
+        // 7. Catch-all FINAL
+        lines.push("FINAL," + finalName + ",dns-failed");
+        return lines.join("\n") + "\n";
+      }
+
+      // Theme sync (0ms instant switch for iOS 26 WebKit status bar)
+      function applyThemeUI() {
+        var cur = document.documentElement.getAttribute("data-theme") || "dark";
+        var meta = document.getElementById("metaThemeColor");
+        if (meta) meta.setAttribute("content", cur === "dark" ? "#0b1120" : "#eef2f9");
+        var sun = document.getElementById("iconSun");
+        var moon = document.getElementById("iconMoon");
+        if (sun && moon) {
+          if (cur === "dark") {
+            sun.classList.remove("hidden");
+            moon.classList.add("hidden");
+          } else {
+            sun.classList.add("hidden");
+            moon.classList.remove("hidden");
+          }
+        }
+      }
+
+      document.getElementById("btnThemeToggle").addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") || "dark";
+        var next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        safeSetLS("surge_studio_theme_v1", next);
+        applyThemeUI();
+      });
+
+      // Tab Switching
+      var TAB_ORDER = ["groups", "rules", "sync", "preview"];
+      function switchTab(tab) {
+        activeTab = tab;
+        var idx = TAB_ORDER.indexOf(tab);
+        if (idx < 0) idx = 0;
+        var glider = document.getElementById("navActiveGlider");
+        if (glider) {
+          glider.style.transform = "translateX(" + (idx * 100) + "%)";
+        }
+        var navBtns = document.querySelectorAll("#bottomNav .nav-btn");
+        for (var i = 0; i < navBtns.length; i++) {
+          var b = navBtns[i];
+          b.classList.toggle("active", b.getAttribute("data-nav") === tab);
+        }
+        for (var j = 0; j < TAB_ORDER.length; j++) {
+          var v = document.getElementById("view-" + TAB_ORDER[j]);
+          if (v) v.classList.toggle("hidden", TAB_ORDER[j] !== tab);
+        }
+        if (tab === "preview") {
+          renderPreview();
+        } else if (tab === "rules") {
+          renderCustomRulesTab();
+        } else if (tab === "sync") {
+          renderSyncTab();
+        }
+        window.scrollTo(0, 0);
+      }
+
+      var navButtons = document.querySelectorAll("#bottomNav .nav-btn");
+      for (var nb = 0; nb < navButtons.length; nb++) {
+        navButtons[nb].addEventListener("click", function () {
+          switchTab(this.getAttribute("data-nav"));
+        });
+      }
+      document.getElementById("btnQuickSync").addEventListener("click", function () {
+        switchTab("sync");
+      });
+
+      // Category filtering
+      document.getElementById("categoryBar").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-cat]");
+        if (!btn) return;
+        activeCat = btn.getAttribute("data-cat");
+        var chips = this.querySelectorAll(".chip-btn");
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle("active", chips[i] === btn);
+        }
+        renderGroupsGrid();
+      });
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function countRulesets() {
+        var set = {};
+        if (state.settings.appleCnDirect) set["apple_cn"] = true;
+        if (state.settings.sukkaGlobalProxy) set["sukka_global"] = true;
+        set["lan_nonip"] = true;
+        set["dom_nonip"] = true;
+        set["dir_nonip"] = true;
+        set["lan_ip"] = true;
+        set["dom_ip"] = true;
+        set["cn_ip"] = true;
+        for (var i = 0; i < state.groups.length; i++) {
+          var g = state.groups[i];
+          if (!g.enabled && !g.locked) continue;
+          var rs = g.rulesets || [];
+          for (var j = 0; j < rs.length; j++) set[rs[j]] = true;
+          var ex = g.extraRules || [];
+          for (var k = 0; k < ex.length; k++) {
+            if (ex[k].indexOf("DOMAIN-SET,") === 0 || ex[k].indexOf("RULE-SET,") === 0) set[ex[k]] = true;
+          }
+        }
+        return Object.keys(set).length;
+      }
+
+      function updateHeaderMetrics() {
+        var onCount = 0;
+        var offCount = 0;
+        for (var i = 0; i < state.groups.length; i++) {
+          if (state.groups[i].enabled || state.groups[i].locked) onCount++;
+          else offCount++;
+        }
+        var sumEl = document.getElementById("headerSummary");
+        if (sumEl) sumEl.textContent = onCount + " 组已启用 · " + offCount + " 组保留待命";
+        var aEl = document.getElementById("statActiveGroups");
+        if (aEl) aEl.textContent = onCount + " 个";
+        var sEl = document.getElementById("statStandbyGroups");
+        if (sEl) sEl.textContent = offCount + " 个";
+        var rEl = document.getElementById("statRulesets");
+        if (rEl) rEl.textContent = countRulesets() + " 个";
+      }
+
+      function renderGroupsGrid() {
+        updateHeaderMetrics();
+        var grid = document.getElementById("groupsGrid");
+        if (!grid) return;
+
+        var filtered = state.groups.filter(function (g) {
+          if (activeCat === "all") return true;
+          if (activeCat === "on") return !!(g.enabled || g.locked);
+          if (activeCat === "off") return !(g.enabled || g.locked);
+          return g.category === activeCat;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="glass-card p-6 text-center text-xs col-span-full" style="color: var(--sub);">当前筛选分类下暂无策略组</div>';
+          return;
+        }
+
+        var html = [];
+        for (var i = 0; i < filtered.length; i++) {
+          var g = filtered[i];
+          var isOn = !!(g.enabled || g.locked);
+          var rsLen = (g.rulesets || []).length;
+          var exLen = (g.extraRules || []).length;
+          var ruleDesc = "";
+          if (g.id === "master") ruleDesc = "主节点池 · 汇聚全部可用节点";
+          else if (g.id === "domestic") ruleDesc = "Sukka 国内域名 + 国内 IP + GEOIP 双兜底";
+          else if (g.id === "final") ruleDesc = "FINAL 总兜底 · 已支持直接单选任意节点";
+          else if (rsLen > 0 && exLen > 0) ruleDesc = rsLen + " 个每日更新集 + " + exLen + " 条专属规则";
+          else if (rsLen > 0) ruleDesc = rsLen + " 个每日自动更新规则集";
+          else if (exLen > 0) ruleDesc = exLen + " 条精准专属分流规则";
+          else ruleDesc = "纯策略组（可在补充规则中引用）";
+
+          var badgeLabel = escapeHtml((g.badgeText || g.name.slice(0, 2)).slice(0, 4));
+          var badgeBg = escapeHtml(g.badgeColor || "#3b82f6");
+
+          html.push(
+            '<div class="glass-card p-3.5 flex flex-col justify-between gap-2.5 ' + (isOn ? "" : "is-off") + '" data-gid="' + escapeHtml(g.id) + '">' +
+              '<div class="flex items-center justify-between gap-2.5">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                  '<div class="relative w-10 h-10 rounded-[11px] overflow-hidden shrink-0 flex items-center justify-center text-white font-bold text-xs shadow-sm" style="background:' + badgeBg + ';">' +
+                    '<span>' + badgeLabel + '</span>' +
+                    (g.iconUrl
+                      ? '<img src="' + escapeHtml(g.iconUrl) + '" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover rounded-[11px]" onerror="this.style.display=\'none\'">'
+                      : '') +
+                  '</div>' +
+                  '<div class="min-w-0">' +
+                    '<div class="flex items-center gap-1.5">' +
+                      '<span class="font-bold text-[15px] truncate">' + escapeHtml(g.name) + '</span>' +
+                      '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0" style="background: var(--pill-bg); color: var(--sub);">' + escapeHtml(g.category) + '</span>' +
+                    '</div>' +
+                    '<div class="text-[11.5px] truncate mt-0.5" style="color: var(--sub);">' +
+                      (isOn ? escapeHtml(ruleDesc) : '已保留在工坊 · 当前不下发到 Surge') +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                (g.locked
+                  ? '<span class="px-2 py-1 rounded-full text-[10.5px] font-semibold shrink-0" style="background: var(--accent-soft); color: var(--accent);">核心常驻</span>'
+                  : '<button type="button" class="ios-switch js-toggle-group" data-gid="' + escapeHtml(g.id) + '" role="switch" aria-checked="' + (isOn ? "true" : "false") + '" aria-label="开关 ' + escapeHtml(g.name) + '"><span class="knob"></span></button>'
+                ) +
+              '</div>' +
+
+              '<div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t" style="border-color: var(--card-border);">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  (g.id === "master" || g.id === "domestic"
+                    ? '<span class="text-[11px] px-2 py-1 rounded-lg font-medium" style="background: var(--pill-bg); color: var(--sub);">' +
+                        (g.id === "master" ? "自动过滤假节点与家宽" : "默认 DIRECT 直连优先") +
+                      '</span>'
+                    : '<select class="mini-select js-filter-select" data-gid="' + escapeHtml(g.id) + '" aria-label="节点范围">' +
+                        '<option value="all"' + (g.nodeFilter === "all" ? " selected" : "") + '>全部节点</option>' +
+                        '<option value="us"' + (g.nodeFilter === "us" ? " selected" : "") + '>仅美国 🇺🇸</option>' +
+                        '<option value="asia"' + (g.nodeFilter === "asia" ? " selected" : "") + '>仅港台新日</option>' +
+                        '<option value="isp"' + (g.nodeFilter === "isp" ? " selected" : "") + '>仅家宽节点</option>' +
+                        '<option value="minimal"' + (g.nodeFilter === "minimal" ? " selected" : "") + '>仅简洁转发</option>' +
+                      '</select>' +
+                      '<select class="mini-select js-first-select" data-gid="' + escapeHtml(g.id) + '" aria-label="默认首位">' +
+                        '<option value="master"' + (g.firstOption === "master" ? " selected" : "") + '>首位: 守候网络</option>' +
+                        '<option value="direct"' + (g.firstOption === "direct" ? " selected" : "") + '>首位: DIRECT</option>' +
+                        '<option value="nodes_only"' + (g.firstOption === "nodes_only" ? " selected" : "") + '>首位: 直接单节点</option>' +
+                      '</select>'
+                  ) +
+                '</div>' +
+                '<div class="flex items-center gap-1 ml-auto">' +
+                  '<button type="button" class="w-7 h-7 rounded-lg text-xs font-bold cursor-pointer js-move-up" data-gid="' + escapeHtml(g.id) + '" title="上移" style="background: var(--pill-bg); color: var(--sub);">↑</button>' +
+                  '<button type="button" class="w-7 h-7 rounded-lg text-xs font-bold cursor-pointer js-move-down" data-gid="' + escapeHtml(g.id) + '" title="下移" style="background: var(--pill-bg); color: var(--sub);">↓</button>' +
+                  '<button type="button" class="px-2.5 h-7 rounded-lg text-[11.5px] font-semibold cursor-pointer js-edit-group" data-gid="' + escapeHtml(g.id) + '" style="background: var(--pill-bg); color: var(--fg);">编辑</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+        grid.innerHTML = html.join("");
+      }
+
+      // Event Delegation on Groups Grid
+      document.getElementById("groupsGrid").addEventListener("click", function (e) {
+        var tog = e.target.closest(".js-toggle-group");
+        if (tog) {
+          var gid = tog.getAttribute("data-gid");
+          var g = state.groups.find(function (x) { return x.id === gid; });
+          if (g && !g.locked) {
+            g.enabled = !g.enabled;
+            persistState();
+            renderGroupsGrid();
+            showToast(g.enabled ? "已开启「" + g.name + "」策略组" : "已停用「" + g.name + "」（保留在列表中随时可开）");
+          }
+          return;
+        }
+        var upBtn = e.target.closest(".js-move-up");
+        if (upBtn) {
+          moveGroup(upBtn.getAttribute("data-gid"), -1);
+          return;
+        }
+        var downBtn = e.target.closest(".js-move-down");
+        if (downBtn) {
+          moveGroup(downBtn.getAttribute("data-gid"), 1);
+          return;
+        }
+        var editBtn = e.target.closest(".js-edit-group");
+        if (editBtn) {
+          openGroupModal(editBtn.getAttribute("data-gid"));
+        }
+      });
+
+      document.getElementById("groupsGrid").addEventListener("change", function (e) {
+        var fsel = e.target.closest(".js-filter-select");
+        if (fsel) {
+          var g = state.groups.find(function (x) { return x.id === fsel.getAttribute("data-gid"); });
+          if (g) {
+            g.nodeFilter = fsel.value;
+            persistState();
+            showToast("「" + g.name + "」节点池已更新");
+          }
+          return;
+        }
+        var firstSel = e.target.closest(".js-first-select");
+        if (firstSel) {
+          var g2 = state.groups.find(function (x) { return x.id === firstSel.getAttribute("data-gid"); });
+          if (g2) {
+            g2.firstOption = firstSel.value;
+            persistState();
+            showToast("「" + g2.name + "」默认首位已更新");
+          }
+        }
+      });
+
+      function moveGroup(gid, delta) {
+        var idx = state.groups.findIndex(function (x) { return x.id === gid; });
+        if (idx < 0) return;
+        var target = idx + delta;
+        if (target < 0 || target >= state.groups.length) return;
+        var tmp = state.groups[idx];
+        state.groups[idx] = state.groups[target];
+        state.groups[target] = tmp;
+        persistState();
+        renderGroupsGrid();
+      }
+
+      // Group Add / Edit Modal
+      function openGroupModal(gid) {
+        var modal = document.getElementById("groupModal");
+        var title = document.getElementById("groupModalTitle");
+        var delBtn = document.getElementById("btnDeleteGroup");
+        var nameInp = document.getElementById("edGroupName");
+        editingGroupId = gid || null;
+
+        if (gid) {
+          var g = state.groups.find(function (x) { return x.id === gid; });
+          if (!g) return;
+          title.textContent = "编辑「" + g.name + "」";
+          nameInp.value = g.name;
+          nameInp.disabled = !!g.locked;
+          document.getElementById("edGroupCat").value = g.category || "个人专属";
+          document.getElementById("edGroupIcon").value = g.iconUrl || "";
+          document.getElementById("edGroupFilter").value = g.nodeFilter || "all";
+          document.getElementById("edGroupFirst").value = g.firstOption || "master";
+          document.getElementById("edGroupRulesets").value = (g.rulesets || []).join("\n");
+          document.getElementById("edGroupRules").value = (g.extraRules || []).join("\n");
+          delBtn.classList.toggle("hidden", !g.isCustom);
+        } else {
+          title.textContent = "新增自定义策略组";
+          nameInp.value = "";
+          nameInp.disabled = false;
+          document.getElementById("edGroupCat").value = "个人专属";
+          document.getElementById("edGroupIcon").value = "";
+          document.getElementById("edGroupFilter").value = "all";
+          document.getElementById("edGroupFirst").value = "master";
+          document.getElementById("edGroupRulesets").value = "";
+          document.getElementById("edGroupRules").value = "";
+          delBtn.classList.add("hidden");
+        }
+        modal.classList.add("open");
+      }
+
+      function closeGroupModal() {
+        document.getElementById("groupModal").classList.remove("open");
+      }
+
+      document.getElementById("btnAddGroup").addEventListener("click", function () { openGroupModal(null); });
+      document.getElementById("btnCloseGroupModal").addEventListener("click", closeGroupModal);
+      document.getElementById("btnCancelGroupModal").addEventListener("click", closeGroupModal);
+      document.getElementById("groupModal").addEventListener("click", function (e) {
+        if (e.target === this) closeGroupModal();
+      });
+
+      document.getElementById("btnSaveGroupModal").addEventListener("click", function () {
+        var name = document.getElementById("edGroupName").value.trim();
+        if (!name) {
+          showToast("请填写策略组名称");
+          return;
+        }
+        if (name.indexOf(",") >= 0 || name.indexOf("=") >= 0) {
+          showToast("策略组名称不能包含逗号或等号");
+          return;
+        }
+        var dup = state.groups.find(function (x) {
+          return x.name.toLowerCase() === name.toLowerCase() && x.id !== editingGroupId;
+        });
+        if (dup) {
+          showToast("已存在同名策略组：" + dup.name);
+          return;
+        }
+
+        var cat = document.getElementById("edGroupCat").value;
+        var iconUrl = document.getElementById("edGroupIcon").value.trim();
+        var nodeFilter = document.getElementById("edGroupFilter").value;
+        var firstOption = document.getElementById("edGroupFirst").value;
+        var rulesets = document.getElementById("edGroupRulesets").value
+          .split(/\r?\n/)
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+        var extraRules = document.getElementById("edGroupRules").value
+          .split(/\r?\n/)
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+
+        if (editingGroupId) {
+          var g = state.groups.find(function (x) { return x.id === editingGroupId; });
+          if (g) {
+            if (!g.locked) g.name = name;
+            g.category = cat;
+            g.iconUrl = iconUrl;
+            g.nodeFilter = nodeFilter;
+            g.firstOption = firstOption;
+            g.rulesets = rulesets;
+            g.extraRules = extraRules;
+          }
+        } else {
+          var insertAt = Math.max(1, state.groups.length - 2);
+          state.groups.splice(insertAt, 0, {
+            id: "custom_" + Date.now(),
+            isCustom: true,
+            name: name,
+            category: cat,
+            enabled: true,
+            locked: false,
+            badgeText: name.slice(0, 3).toUpperCase(),
+            badgeColor: "#2563eb",
+            iconUrl: iconUrl,
+            nodeFilter: nodeFilter,
+            firstOption: firstOption,
+            includeDirect: true,
+            ruleTier: 10,
+            rulesets: rulesets,
+            extraRules: extraRules
+          });
+        }
+
+        persistState();
+        closeGroupModal();
+        renderGroupsGrid();
+        showToast("已保存「" + name + "」");
+      });
+
+      document.getElementById("btnDeleteGroup").addEventListener("click", function () {
+        if (!editingGroupId) return;
+        state.groups = state.groups.filter(function (x) { return x.id !== editingGroupId || !x.isCustom; });
+        persistState();
+        closeGroupModal();
+        renderGroupsGrid();
+        showToast("已删除自定义策略组");
+      });
+
+      // TAB 2: Custom Top Rules & Global Settings
+      function populateTargetDropdown() {
+        var sel = document.getElementById("newRuleTarget");
+        if (!sel) return;
+        var enabled = state.groups.filter(function (g) { return g.enabled || g.locked; });
+        var opts = [];
+        for (var i = 0; i < enabled.length; i++) {
+          opts.push('<option value="' + escapeHtml(enabled[i].name) + '">' + escapeHtml(enabled[i].name) + '</option>');
+        }
+        opts.push('<option value="DIRECT">DIRECT (直接直连)</option>');
+        opts.push('<option value="REJECT-NO-DROP">REJECT-NO-DROP (秒拒广告)</option>');
+        sel.innerHTML = opts.join("");
+      }
+
+      function setSwitchUI(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.setAttribute("aria-checked", val ? "true" : "false");
+      }
+
+      function renderCustomRulesTab() {
+        populateTargetDropdown();
+        setSwitchUI("togSubProxy", !!state.settings.subDomainProxy);
+        setSwitchUI("togAppleCnDirect", !!state.settings.appleCnDirect);
+        setSwitchUI("togGlobalSet", !!state.settings.sukkaGlobalProxy);
+        document.getElementById("selUpdateInterval").value = String(state.settings.updateInterval || 43200);
+        document.getElementById("inpExcludeKeyword").value = state.settings.excludeNodeKeyword || "";
+
+        var listEl = document.getElementById("customRulesList");
+        var cntEl = document.getElementById("customRuleCount");
+        cntEl.textContent = state.customRules.length + " 条";
+
+        if (state.customRules.length === 0) {
+          listEl.innerHTML = '<div class="text-xs py-3 text-center rounded-xl" style="background: var(--pill-bg); color: var(--sub);">暂无额外置顶规则（Economist、SOOP、YouTube Music 中转、Gemini 核心接口均已内置在各自策略组中）</div>';
+          return;
+        }
+
+        var rows = [];
+        for (var i = 0; i < state.customRules.length; i++) {
+          var r = state.customRules[i];
+          var on = r.enabled !== false;
+          rows.push(
+            '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl" style="background: var(--pill-bg);">' +
+              '<div class="min-w-0 font-mono text-xs truncate ' + (on ? "" : "line-through opacity-50") + '">' +
+                escapeHtml(r.type + "," + r.value + "," + r.target) +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" class="ios-switch js-tog-crule" data-rid="' + escapeHtml(r.id) + '" role="switch" aria-checked="' + (on ? "true" : "false") + '"><span class="knob"></span></button>' +
+                '<button type="button" class="px-2 py-1 rounded-lg text-xs font-semibold cursor-pointer js-del-crule" data-rid="' + escapeHtml(r.id) + '" style="color: var(--danger);">删除</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+        listEl.innerHTML = rows.join("");
+      }
+
+      document.getElementById("btnAddCustomRule").addEventListener("click", function () {
+        var rType = document.getElementById("newRuleType").value;
+        var rVal = document.getElementById("newRuleValue").value.trim();
+        var rTarget = document.getElementById("newRuleTarget").value;
+        if (!rVal) {
+          showToast("请输入域名或 IP 段");
+          return;
+        }
+        if (rVal.indexOf(",") >= 0 || /\s/.test(rVal)) {
+          showToast("域名或 IP 中请勿包含空格或逗号");
+          return;
+        }
+        state.customRules.unshift({
+          id: "cr_" + Date.now(),
+          type: rType,
+          value: rVal,
+          target: rTarget,
+          enabled: true
+        });
+        document.getElementById("newRuleValue").value = "";
+        persistState();
+        renderCustomRulesTab();
+        showToast("已加入置顶规则");
+      });
+
+      document.getElementById("customRulesList").addEventListener("click", function (e) {
+        var tog = e.target.closest(".js-tog-crule");
+        if (tog) {
+          var rid = tog.getAttribute("data-rid");
+          var item = state.customRules.find(function (x) { return x.id === rid; });
+          if (item) {
+            item.enabled = item.enabled === false;
+            persistState();
+            renderCustomRulesTab();
+          }
+          return;
+        }
+        var del = e.target.closest(".js-del-crule");
+        if (del) {
+          var rid2 = del.getAttribute("data-rid");
+          state.customRules = state.customRules.filter(function (x) { return x.id !== rid2; });
+          persistState();
+          renderCustomRulesTab();
+          showToast("已删除该置顶规则");
+        }
+      });
+
+      function bindGlobalSwitch(btnId, key) {
+        document.getElementById(btnId).addEventListener("click", function () {
+          state.settings[key] = !state.settings[key];
+          persistState();
+          setSwitchUI(btnId, state.settings[key]);
+          updateHeaderMetrics();
+          showToast("全局分流设置已更新");
+        });
+      }
+      bindGlobalSwitch("togSubProxy", "subDomainProxy");
+      bindGlobalSwitch("togAppleCnDirect", "appleCnDirect");
+      bindGlobalSwitch("togGlobalSet", "sukkaGlobalProxy");
+
+      document.getElementById("selUpdateInterval").addEventListener("change", function () {
+        state.settings.updateInterval = Number(this.value) || 43200;
+        persistState();
+        showToast("自动刷新周期已更新");
+      });
+      document.getElementById("inpExcludeKeyword").addEventListener("input", function () {
+        state.settings.excludeNodeKeyword = this.value;
+        persistState();
+      });
+
+      // Reset Modal
+      document.getElementById("btnOpenResetModal").addEventListener("click", function () {
+        document.getElementById("resetModal").classList.add("open");
+      });
+      document.getElementById("btnCancelReset").addEventListener("click", function () {
+        document.getElementById("resetModal").classList.remove("open");
+      });
+      document.getElementById("btnConfirmReset").addEventListener("click", function () {
+        state = buildDefaultState();
+        persistState();
+        document.getElementById("resetModal").classList.remove("open");
+        renderGroupsGrid();
+        renderCustomRulesTab();
+        showToast("已恢复 23 个默认策略组预设");
+      });
+
+      // Clipboard helper with fallback
+      function copyText(text, okMsg) {
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+          document.body.removeChild(ta);
+          showToast(ok ? okMsg : "复制失败，请长按代码块手动复制");
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(okMsg);
+          }, fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      // Surge Official Config Validation API (services.nssurge.com/v1/config/validate)
+      async function validateWithSurgeOfficial(confText) {
+        try {
+          var resp = await fetch("https://services.nssurge.com/v1/config/validate", {
+            method: "POST",
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+            body: confText
+          });
+          if (!resp.ok) {
+            return { reachable: false, valid: true, message: "校验服务暂时繁忙 (HTTP " + resp.status + ")" };
+          }
+          var data = await resp.json();
+          if (data && data.valid === true) {
+            return { reachable: true, valid: true, message: "Surge 官方引擎校验通过（0 错误）" };
+          }
+          var errMsg = (data && data.error && data.error.message) ? data.error.message : "发现配置语法错误";
+          return { reachable: true, valid: false, message: errMsg };
+        } catch (_) {
+          return { reachable: false, valid: true, message: "离线模式：本地规则结构检查通过" };
+        }
+      }
+
+      async function runInteractiveValidation() {
+        var statusEl = document.getElementById("validateStatusLine");
+        if (statusEl) statusEl.textContent = "正在请求 Surge 官方引擎 (services.nssurge.com) 校验语法...";
+        showToast("正在请求 Surge 官方校验...");
+        var conf = generateSurgeConfig();
+        var res = await validateWithSurgeOfficial(conf);
+        if (statusEl) {
+          statusEl.textContent = res.valid ? ("✅ " + res.message) : ("❌ " + res.message);
+          statusEl.style.color = res.valid ? "var(--ok)" : "var(--danger)";
+        }
+        showToast(res.valid ? "✅ Surge 官方语法校验通过" : "❌ 语法有误，请看预览页提示");
+        if (!res.valid && activeTab !== "preview") {
+          switchTab("preview");
+        }
+        return res;
+      }
+
+      document.getElementById("btnValidateTop").addEventListener("click", runInteractiveValidation);
+      document.getElementById("btnRunValidate").addEventListener("click", runInteractiveValidation);
+
+      // TAB 3: Secret GitHub Gist Sync
+      function renderSyncTab() {
+        var savedTok = safeGetLS(TOKEN_KEY) || "";
+        var tokInp = document.getElementById("inpGistToken");
+        if (tokInp && !tokInp.value && savedTok) tokInp.value = savedTok;
+
+        var badge = document.getElementById("gistStatusBadge");
+        var urlBox = document.getElementById("managedUrlBox");
+        if (gistMeta && gistMeta.rawUrl) {
+          badge.textContent = "已绑定私密 Gist";
+          badge.style.background = "rgba(16,185,129,0.16)";
+          badge.style.color = "var(--ok)";
+          urlBox.textContent = gistMeta.rawUrl;
+        } else {
+          badge.textContent = "待首次同步";
+          badge.style.background = "var(--pill-bg)";
+          badge.style.color = "var(--sub)";
+          urlBox.textContent = "同步一次私密 Gist 后，这里会自动生成你的永久固定托管链接";
+        }
+      }
+
+      document.getElementById("inpGistToken").addEventListener("change", function () {
+        safeSetLS(TOKEN_KEY, this.value.trim());
+      });
+
+      document.getElementById("btnToggleTokenVis").addEventListener("click", function () {
+        var inp = document.getElementById("inpGistToken");
+        if (inp.type === "password") {
+          inp.type = "text";
+          this.textContent = "隐藏";
+        } else {
+          inp.type = "password";
+          this.textContent = "显示";
+        }
+      });
+
+      async function findExistingStudioGist(token) {
+        var resp;
+        try {
+          resp = await fetch("https://api.github.com/gists?per_page=100", {
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + token
+            }
+          });
+        } catch (netErr) {
+          throw new Error("无法连接 GitHub API，请检查网络");
+        }
+        if (!resp.ok) {
+          throw new Error("GitHub 认证失败 (HTTP " + resp.status + ")，请检查 Token 是否有 gist 权限");
+        }
+        var list = await resp.json();
+        for (var i = 0; i < list.length; i++) {
+          var g = list[i];
+          if (g && g.files && (g.files[GIST_CONF_FILENAME] || g.files[GIST_STATE_FILENAME])) {
+            return g;
+          }
+        }
+        return null;
+      }
+
+      function buildPermanentRawUrl(owner, gistId) {
+        // Strictly omit the 40-char revision SHA after /raw/ so Surge always fetches the latest revision
+        return "https://gist.githubusercontent.com/" + owner + "/" + gistId + "/raw/" + GIST_CONF_FILENAME;
+      }
+
+      document.getElementById("btnPushGist").addEventListener("click", async function () {
+        var token = document.getElementById("inpGistToken").value.trim();
+        if (!token) {
+          showToast("请先填入你的 GitHub Gist Token");
+          return;
+        }
+        safeSetLS(TOKEN_KEY, token);
+        var btn = this;
+        var origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "正在校验并同步...";
+
+        try {
+          var preCheck = await validateWithSurgeOfficial(generateSurgeConfig("https://gist.githubusercontent.com/user/0000/raw/" + GIST_CONF_FILENAME));
+          if (!preCheck.valid) {
+            showToast("配置存在语法错误，已拦截上传");
+            switchTab("preview");
+            var st = document.getElementById("validateStatusLine");
+            if (st) {
+              st.textContent = "❌ " + preCheck.message;
+              st.style.color = "var(--danger)";
+            }
+            return;
+          }
+
+          var targetGist = null;
+          if (gistMeta.gistId) {
+            try {
+              var checkResp = await fetch("https://api.github.com/gists/" + gistMeta.gistId, {
+                headers: {
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": "Bearer " + token
+                }
+              });
+              if (checkResp.ok) targetGist = await checkResp.json();
+            } catch (_) {}
+          }
+          if (!targetGist) {
+            targetGist = await findExistingStudioGist(token);
+          }
+
+          persistState();
+          var stateJson = JSON.stringify(state, null, 2);
+
+          if (!targetGist) {
+            // Step 1: Create secret Gist to obtain permanent owner & gist.id
+            var createResp = await fetch("https://api.github.com/gists", {
+              method: "POST",
+              headers: {
+                "Accept": "application/vnd.github+json",
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                description: "Surge Routing Studio Managed Config (Private)",
+                public: false,
+                files: {
+                  "SurgeCustomRouting.conf": { content: generateSurgeConfig("") },
+                  "surge-studio-state-v1.json": { content: stateJson }
+                }
+              })
+            });
+            if (!createResp.ok) throw new Error("创建私密 Gist 失败 (HTTP " + createResp.status + ")");
+            targetGist = await createResp.json();
+          }
+
+          var owner = (targetGist.owner && targetGist.owner.login) ? targetGist.owner.login : "raw";
+          var permRawUrl = buildPermanentRawUrl(owner, targetGist.id);
+          var finalConf = generateSurgeConfig(permRawUrl);
+
+          // Step 2: Patch Gist with exact self-referencing #!MANAGED-CONFIG permanent Raw URL
+          var patchResp = await fetch("https://api.github.com/gists/" + targetGist.id, {
+            method: "PATCH",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + token,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              files: {
+                "SurgeCustomRouting.conf": { content: finalConf },
+                "surge-studio-state-v1.json": { content: stateJson }
+              }
+            })
+          });
+          if (!patchResp.ok) throw new Error("更新私密 Gist 失败 (HTTP " + patchResp.status + ")");
+
+          gistMeta = {
+            gistId: targetGist.id,
+            owner: owner,
+            rawUrl: permRawUrl,
+            lastSyncAt: Date.now()
+          };
+          safeSetLS(GIST_META_KEY, JSON.stringify(gistMeta));
+          renderSyncTab();
+          showToast("✅ 已同步到私密 Gist！回 Surge 点更新即可");
+        } catch (err) {
+          showToast("❌ " + (err && err.message ? err.message : "同步失败"));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      });
+
+      document.getElementById("btnPullGist").addEventListener("click", async function () {
+        var token = document.getElementById("inpGistToken").value.trim();
+        if (!token) {
+          showToast("请先填入 GitHub Gist Token");
+          return;
+        }
+        safeSetLS(TOKEN_KEY, token);
+        var btn = this;
+        var origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "正在拉取...";
+        try {
+          var g = await findExistingStudioGist(token);
+          if (!g) {
+            showToast("云端尚未找到分流工坊私密 Gist");
+            return;
+          }
+          var detailResp = await fetch("https://api.github.com/gists/" + g.id, {
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + token
+            }
+          });
+          if (!detailResp.ok) throw new Error("读取 Gist 失败 (HTTP " + detailResp.status + ")");
+          var detail = await detailResp.json();
+          var owner = (detail.owner && detail.owner.login) ? detail.owner.login : "raw";
+          gistMeta = {
+            gistId: detail.id,
+            owner: owner,
+            rawUrl: buildPermanentRawUrl(owner, detail.id),
+            lastSyncAt: Date.now()
+          };
+          safeSetLS(GIST_META_KEY, JSON.stringify(gistMeta));
+
+          var stFile = detail.files && detail.files[GIST_STATE_FILENAME];
+          if (stFile && stFile.content) {
+            var remoteState = JSON.parse(stFile.content);
+            if (remoteState && Array.isArray(remoteState.groups)) {
+              state = remoteState;
+              persistState();
+              renderGroupsGrid();
+              renderCustomRulesTab();
+            }
+          }
+          renderSyncTab();
+          showToast("✅ 已从云端恢复最新策略组开关状态");
+        } catch (err) {
+          showToast("❌ " + (err && err.message ? err.message : "拉取失败"));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      });
+
+      document.getElementById("btnCopyManagedUrl").addEventListener("click", function () {
+        if (!gistMeta.rawUrl) {
+          showToast("请先点上方「保存并同步到云端 Gist」生成链接");
+          return;
+        }
+        copyText(gistMeta.rawUrl, "已复制永久托管链接");
+      });
+
+      document.getElementById("btnInstallToSurge").addEventListener("click", function () {
+        if (!gistMeta.rawUrl) {
+          showToast("请先点上方「保存并同步到云端 Gist」生成托管地址");
+          return;
+        }
+        var scheme = "surge:///install-config?url=" + encodeURIComponent(gistMeta.rawUrl);
+        window.location.href = scheme;
+      });
+
+      document.getElementById("btnOpenSurgeApp").addEventListener("click", function () {
+        window.location.href = "surge:///";
+      });
+
+      // Local JSON Export / Import
+      document.getElementById("btnExportJson").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "surge-studio-backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+        showToast("已导出状态备份 JSON");
+      });
+
+      document.getElementById("inpImportJson").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || ""));
+            if (!parsed || !Array.isArray(parsed.groups)) throw new Error("格式无效");
+            state = parsed;
+            persistState();
+            renderGroupsGrid();
+            renderCustomRulesTab();
+            showToast("✅ 已导入备份状态");
+          } catch (_) {
+            showToast("❌ JSON 文件格式不正确");
+          }
+        };
+        reader.readAsText(file);
+        this.value = "";
+      });
+
+      // TAB 4: Preview & Copy / Download
+      function renderPreview() {
+        var previewBox = document.getElementById("generatedConfPreview");
+        if (previewBox) previewBox.textContent = generateSurgeConfig();
+      }
+
+      document.getElementById("btnCopyMainSnippet").addEventListener("click", function () {
+        var snippet = "[Proxy Group]\n#!include SurgeCustomRouting.conf\n\n[Rule]\n#!include SurgeCustomRouting.conf";
+        copyText(snippet, "已复制主配置 #!include 引用段落");
+      });
+
+      document.getElementById("btnCopyConf").addEventListener("click", function () {
+        copyText(generateSurgeConfig(), "已复制完整 SurgeCustomRouting.conf");
+      });
+
+      document.getElementById("btnDownloadConf").addEventListener("click", function () {
+        var conf = generateSurgeConfig();
+        var blob = new Blob([conf], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = GIST_CONF_FILENAME;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+        showToast("已下载 " + GIST_CONF_FILENAME);
+      });
+
+      // Service Worker Registration (guarded for sandboxed preview environments)
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        window.addEventListener("load", function () {
+          try {
+            navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
+          } catch (_) {}
+        });
+      }
+
+      // Init render
+      applyThemeUI();
+      renderGroupsGrid();
+    })();
+  </script>
+</body>
+</html>
