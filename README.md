@@ -4,6 +4,10 @@ Surge iOS / iPadOS / macOS 可视化策略组开关、每日自动更新规则�
 
 ## 更新日志
 
+### 2026-12-09
+
+- **v7**：去除顶栏与卡片内部分隔线提升全屏沉浸感；左上角角标更换为 Surge 官方图标；首屏概览卡改为不背成语同款暖赭石暗红渐变配色，并升级全新主屏幕高清液态玻璃分流图标。
+
 ### 2026-12-08
 
 - **v6**：置顶规则默认内置 `DOMAIN,omgid.qq.com,REJECT-NO-DROP`（自动迁移已有本地缓存，亦可在「补充规则」页随时开关），0ms 秒断腾讯埋点黑洞域名，消除日志连接超时红字。
@@ -19,5 +23,5 @@ Surge iOS / iPadOS / macOS 可视化策略组开关、每日自动更新规则�
 | :--- | :--- |
 | `index.html` | 零构建单页 PWA 主程序（默认深色液态玻璃，支持 iOS 主屏幕独立运行） |
 | `manifest.json` | iOS / iPadOS / 桌面端 Web App 清单 |
-| `sw.js` | Service Worker（`surge-studio-v1`，导航网络优先 + 离线回退） |
+| `sw.js` | Service Worker（`surge-studio-v7`，导航网络优先 + 离线回退） |
 | `apple-touch-icon.png` / `icon-*.png` | 主屏幕不透明高清圆角图标 |
