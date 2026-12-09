@@ -6,6 +6,7 @@ Surge iOS / iPadOS / macOS 可视化策略组开关、每日自动更新规则�
 
 ### 2026-12-09
 
+- **v10**：校准主屏幕图标左右深色实体与光学重心（剔除右侧浅蓝玻璃高光与投影造成的左倾偏差，左右深色核心留白对齐至 `26.8%` / `21.1%` 光学等距居中）；新增独立 `1200×630` 横版封面 `og-cover-v10.png`（居中内嵌 `1:1` 安全区），解决 iOS Safari「阅读列表」因同域名 `hey-sayiwanna.github.io` 根级 Touch Icon 缓存而误显示「不背成语」缩略图的问题。
 - **v9**：将主屏幕图标四边留白、纵向高度占比与纯白底色严格对齐官方 Surge 图标（上下 `18.0%`、左右 `23.8%` 完全对称居中并消除右下角背景灰影）；补齐 `og:image`、`favicon.ico` 与 `apple-touch-icon-precomposed.png`（控制在 WebKit `<1MB` 图标缓存上限内），确保 Safari 阅读列表、书签、分享卡片与主屏幕统一显示同一枚图标。
 - **v8**：优化主屏幕渐变波纹胶囊图标——纵向拉长胶囊比例以对齐原生 App 视觉重心，去除雾化磨砂感改为高锐度通透水晶边缘，并将 `apple-touch-icon.png` 由 `180px` 升级至原生 `1024x1024` 超清分辨率彻底消除桌面放大发糊。
 - **v7**：去除顶栏与卡片内部分隔线提升全屏沉浸感；左上角角标更换为 Surge 官方图标；首屏概览卡改为不背成语同款暖赭石暗红渐变配色，并升级全新主屏幕高清液态玻璃分流图标。
@@ -25,5 +26,5 @@ Surge iOS / iPadOS / macOS 可视化策略组开关、每日自动更新规则�
 | :--- | :--- |
 | `index.html` | 零构建单页 PWA 主程序（默认深色液态玻璃，支持 iOS 主屏幕独立运行） |
 | `manifest.json` | iOS / iPadOS / 桌面端 Web App 清单 |
-| `sw.js` | Service Worker（`surge-studio-v9`，导航网络优先 + 离线回退） |
+| `sw.js` | Service Worker（`surge-studio-v10`，导航网络优先 + 离线回退） |
 | `apple-touch-icon.png` / `icon-*.png` | 主屏幕不透明高清圆角图标 |
