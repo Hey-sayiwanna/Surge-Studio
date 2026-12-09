@@ -1,12 +1,12 @@
-const CACHE_NAME = "surge-studio-v7";
+const CACHE_NAME = "surge-studio-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./apple-touch-icon.png?v=7",
-  "./icon-192.png?v=7",
-  "./icon-512.png?v=7",
-  "./icon-maskable-512.png?v=7",
+  "./apple-touch-icon.png?v=8",
+  "./icon-192.png?v=8",
+  "./icon-512.png?v=8",
+  "./icon-maskable-512.png?v=8",
   "./icons/surge.png",
   "./icons/apple.png",
   "./icons/instagram.png",
