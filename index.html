@@ -8,6 +8,10 @@
   <meta name="apple-mobile-web-app-title" content="分流工坊">
   <meta name="theme-color" content="#0b1120" id="metaThemeColor">
   <title>Surge 分流工坊 · 策略组与托管同步</title>
+  <script>
+    // v13：网站已搬到 Vercel，旧 GitHub Pages 地址自动跳过去（icons/ 仍留在旧站，给还没更新托管配置的设备用）
+    if (location.hostname === "hey-sayiwanna.github.io") { location.replace("https://orbit-surge-mocha.vercel.app/"); }
+  </script>
   <link rel="manifest" href="manifest.json?v=12">
   <link rel="apple-touch-icon" href="touch-icon-v12.png">
   <link rel="apple-touch-icon" sizes="512x512" href="touch-icon-v12.png">
@@ -16,14 +20,14 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-v12-512.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-v12-192.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico?v=12">
-  <link rel="image_src" href="https://hey-sayiwanna.github.io/Surge-Studio/og-cover-v10.png?v=10">
+  <link rel="image_src" href="https://orbit-surge-mocha.vercel.app/og-cover-v10.png?v=10">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Surge 分流工坊">
   <meta property="og:title" content="Surge 分流工坊">
   <meta property="og:description" content="Surge iOS / iPadOS / macOS 可视化策略组开关与私密 Gist 热更新托管工坊">
-  <meta property="og:url" content="https://hey-sayiwanna.github.io/Surge-Studio/">
-  <meta property="og:image" content="https://hey-sayiwanna.github.io/Surge-Studio/og-cover-v10.png?v=10">
-  <meta property="og:image:secure_url" content="https://hey-sayiwanna.github.io/Surge-Studio/og-cover-v10.png?v=10">
+  <meta property="og:url" content="https://orbit-surge-mocha.vercel.app/">
+  <meta property="og:image" content="https://orbit-surge-mocha.vercel.app/og-cover-v10.png?v=10">
+  <meta property="og:image:secure_url" content="https://orbit-surge-mocha.vercel.app/og-cover-v10.png?v=10">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -31,7 +35,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Surge 分流工坊">
   <meta name="twitter:description" content="Surge iOS / iPadOS / macOS 可视化策略组开关与私密 Gist 热更新托管工坊">
-  <meta name="twitter:image" content="https://hey-sayiwanna.github.io/Surge-Studio/og-cover-v10.png?v=10">
+  <meta name="twitter:image" content="https://orbit-surge-mocha.vercel.app/og-cover-v10.png?v=10">
   <script>
     (function () {
       var saved = "dark";
@@ -948,7 +952,7 @@
             locked: false,
             badgeText: "CL",
             badgeColor: "#d97706",
-            iconUrl: "https://hey-sayiwanna.github.io/Surge-Studio/icons/claude.png",
+            iconUrl: selfIcon("claude"),
             nodeFilter: "all",
             firstOption: "master",
             includeDirect: false,
@@ -1101,7 +1105,7 @@
             locked: false,
             badgeText: "IG",
             badgeColor: "#db2777",
-            iconUrl: "https://hey-sayiwanna.github.io/Surge-Studio/icons/instagram.png",
+            iconUrl: selfIcon("instagram"),
             nodeFilter: "all",
             firstOption: "master",
             includeDirect: false,
@@ -1168,7 +1172,7 @@
             locked: false,
             badgeText: "",
             badgeColor: "#334155",
-            iconUrl: "https://hey-sayiwanna.github.io/Surge-Studio/icons/apple.png",
+            iconUrl: selfIcon("apple"),
             nodeFilter: "all",
             firstOption: "master",
             includeDirect: true,
@@ -1305,6 +1309,35 @@
         try { localStorage.setItem(key, val); } catch (_) {}
       }
 
+      // v13：网站自带的 3 个策略组图标（Claude / Instagram / Apple）一律指向「当前网站」的 icons/，
+      // 换了网站地址、从云端拉取旧存档时自动改过来；用户自己填的其他图标链接不碰。
+      var SELF_ICON_NAMES = { claude: 1, instagram: 1, apple: 1 };
+      var LEGACY_SELF_ICONS = {
+        "https://lt.sntp.uk/i/2026/11/03/6ae9f92d488e9.png": "claude",
+        "https://lt.sntp.uk/i/2026/11/03/6ae9fa4c05c1d.png": "instagram",
+        "https://lt.sntp.uk/i/2026/11/03/6ae9ffd73ab87.png": "apple"
+      };
+      function selfIcon(name) {
+        try { return new URL("icons/" + name + ".png", location.href).href; }
+        catch (_) { return "https://orbit-surge-mocha.vercel.app/icons/" + name + ".png"; }
+      }
+      function normalizeSelfIcons(st) {
+        if (!st || !Array.isArray(st.groups)) return st;
+        st.groups.forEach(function (g) {
+          if (!g) return;
+          var url = typeof g.iconUrl === "string" ? g.iconUrl.trim() : "";
+          var name = null;
+          if (!url && SELF_ICON_NAMES[g.id]) name = g.id;
+          else if (LEGACY_SELF_ICONS[url]) name = LEGACY_SELF_ICONS[url];
+          else {
+            var m = url.match(/^https:\/\/(?:hey-sayiwanna\.github\.io\/Surge-Studio|orbit-surge-mocha\.vercel\.app)\/icons\/(claude|instagram|apple)\.png(?:\?.*)?$/i);
+            if (m) name = m[1].toLowerCase();
+          }
+          if (name) g.iconUrl = selfIcon(name);
+        });
+        return st;
+      }
+
       function loadInitialState() {
         var raw = safeGetLS(STORAGE_KEY);
         if (!raw) return buildDefaultState();
@@ -1312,19 +1345,11 @@
           var parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.groups)) return buildDefaultState();
           var def = buildDefaultState();
-          var iconMigrations = {
-            "claude": { old: "https://lt.sntp.uk/i/2026/11/03/6ae9f92d488e9.png", next: "https://hey-sayiwanna.github.io/Surge-Studio/icons/claude.png" },
-            "instagram": { old: "https://lt.sntp.uk/i/2026/11/03/6ae9fa4c05c1d.png", next: "https://hey-sayiwanna.github.io/Surge-Studio/icons/instagram.png" },
-            "apple": { old: "https://lt.sntp.uk/i/2026/11/03/6ae9ffd73ab87.png", next: "https://hey-sayiwanna.github.io/Surge-Studio/icons/apple.png" }
-          };
           parsed.groups = parsed.groups.filter(function (g) { return g && g.id !== "home_us"; }).map(function (g) {
             if (g.nodeFilter === "isp") g.nodeFilter = "all";
-            var mig = iconMigrations[g.id];
-            if (mig && (!g.iconUrl || g.iconUrl === mig.old)) {
-              g.iconUrl = mig.next;
-            }
             return g;
           });
+          normalizeSelfIcons(parsed);
           var hadOmgidFlag = parsed.settings && parsed.settings.migratedOmgid;
           parsed.settings = Object.assign({}, def.settings, parsed.settings || {});
           parsed.customRules = Array.isArray(parsed.customRules) ? parsed.customRules : [];
@@ -1491,6 +1516,7 @@
           lines.push("DOMAIN-SUFFIX,githubusercontent.com," + masterName);
           lines.push("DOMAIN-SUFFIX,github.com," + masterName);
           lines.push("DOMAIN-SUFFIX,github.io," + masterName);
+          lines.push("DOMAIN,orbit-surge-mocha.vercel.app," + masterName);
           lines.push("DOMAIN-SUFFIX,skk.moe," + masterName);
         }
         if (state.settings.appleCnDirect) {
@@ -2299,6 +2325,11 @@
           }
           if (!targetGist) {
             targetGist = await findExistingStudioGist(token);
+            // v13：这台设备 / 这个网址还没跟云端同步过，而云端已有存档 → 先别覆盖，提示先拉取
+            if (targetGist && !gistMeta.gistId && targetGist.files && targetGist.files[GIST_STATE_FILENAME]) {
+              showToast("云端已有你的存档：请先点「从云端拉取」，再保存");
+              return;
+            }
           }
 
           persistState();
@@ -2404,6 +2435,7 @@
           if (stFile && stFile.content) {
             var remoteState = JSON.parse(stFile.content);
             if (remoteState && Array.isArray(remoteState.groups)) {
+              normalizeSelfIcons(remoteState);
               state = remoteState;
               persistState();
               renderGroupsGrid();
