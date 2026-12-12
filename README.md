@@ -4,6 +4,10 @@ Surge iOS / iPadOS / macOS 可视化策略组开关、每日自动更新规则�
 
 ## 更新日志
 
+### 2026-12-12
+
+- **v14**：补齐 `Muse AI` 防送中完整域名（`metaaivm.com`、`meta.ai`、`museai.com`、`meta.com`、Meta OHTTP 中继、`facebook` / `fbcdn` 等）与 Meta 官方 `IP-ASN,32934,no-resolve`；全面排查并补齐 `Economist`（`eu.amplitude.com`、`permutive.app`、`asnapieu.com` 等）、`YouTube`（双语字幕微软翻译 `edge.microsoft.com` 等）、`SOOP`（`ext-sooplive.co.kr`）、`Instagram`（Threads 域名并前置优先级）、`Twitter-X`（`x.ai`、`grok.com`、`AS13414`）、`ChatGPT`（`featuregates.org`、`statsigapi.net` 等）、`Gemini`（`labs.google`、`ai.google.dev` 等）、`TikTok`（`ttwstatic.com`、`tiktokv.eu` 等）、`Telegram`（`fragment.com`、`cdn-telegram.org` 等）及 `Disney+` / `Paramount+` 的漏网域名；置顶补充规则新增 `IP-ASN` / `IP-CIDR6` 类型（自动带 `no-resolve`），打开网页或从云端拉取旧存档时自动无损增量补齐新域名，保留原有全部开关与排序。
+
 ### 2026-12-09
 
 - **v13**：网站搬到 Vercel 独立地址 https://orbit-surge-mocha.vercel.app/ （旧 GitHub 地址打开会自动跳过去），iOS 阅读列表等不再和同域名下的其他网站共用图标；自带的 Claude / Instagram / Apple 策略组图标改为跟随当前网站地址，从云端拉取旧存档时自动改过来；新网址第一次使用必须先「从云端拉取」才能保存，防止空白状态覆盖云端存档；配置里新增 `orbit-surge-mocha.vercel.app` 走代理，图标才拉得到。
@@ -28,5 +32,5 @@ Surge iOS / iPadOS / macOS 可视化策略组开关、每日自动更新规则�
 | :--- | :--- |
 | `index.html` | 零构建单页 PWA 主程序（默认深色液态玻璃，支持 iOS 主屏幕独立运行） |
 | `manifest.json` | iOS / iPadOS / 桌面端 Web App 清单 |
-| `sw.js` | Service Worker（`surge-studio-v10`，导航网络优先 + 离线回退） |
+| `sw.js` | Service Worker（`surge-studio-v14`，导航网络优先 + 离线回退） |
 | `apple-touch-icon.png` / `icon-*.png` | 主屏幕不透明高清圆角图标 |

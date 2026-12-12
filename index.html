@@ -413,7 +413,9 @@
               <option value="DOMAIN-SUFFIX">DOMAIN-SUFFIX (后缀)</option>
               <option value="DOMAIN">DOMAIN (完整域名)</option>
               <option value="DOMAIN-KEYWORD">DOMAIN-KEYWORD (关键词)</option>
-              <option value="IP-CIDR">IP-CIDR (IP 段)</option>
+              <option value="IP-CIDR">IP-CIDR (IPv4 段)</option>
+              <option value="IP-CIDR6">IP-CIDR6 (IPv6 段)</option>
+              <option value="IP-ASN">IP-ASN (自治系统号)</option>
             </select>
           </div>
           <div class="sm:col-span-4">
@@ -471,7 +473,7 @@
             </select>
           </div>
           <div class="pt-2.5 border-t flex items-center justify-between gap-2" style="border-color: var(--card-border);">
-            <span style="color: var(--sub);">想恢复初始 23 个策略组默认配置？</span>
+            <span style="color: var(--sub);">想恢复初始 22 个策略组默认配置？</span>
             <button type="button" id="btnOpenResetModal" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer" style="background: rgba(239,68,68,0.14); color: var(--danger);">
               恢复默认预设
             </button>
@@ -801,6 +803,9 @@
               "DOMAIN-SUFFIX,disneystreaming.com",
               "DOMAIN-SUFFIX,dssott.com",
               "DOMAIN-SUFFIX,bamgrid.com",
+              "DOMAIN-SUFFIX,disney.demdex.net",
+              "DOMAIN-SUFFIX,disneyplus.bn5x.net",
+              "DOMAIN-SUFFIX,registerdisney.go.com",
               "DOMAIN,cdn.registerdisney.go.com"
             ]
           },
@@ -828,7 +833,9 @@
               "DOMAIN-SUFFIX,cbsivideo.com",
               "DOMAIN-SUFFIX,cbsaavideo.com",
               "DOMAIN-SUFFIX,cbs.com",
-              "DOMAIN-SUFFIX,sho.com"
+              "DOMAIN-SUFFIX,sho.com",
+              "DOMAIN-SUFFIX,pluto.tv",
+              "DOMAIN,cbsi.live.ott.irdeto.com"
             ]
           },
           {
@@ -849,13 +856,18 @@
             ],
             extraRules: [
               "DOMAIN-SUFFIX,maasea.workers.dev",
+              "DOMAIN,edge.microsoft.com",
               "DOMAIN-SUFFIX,googlevideo.com",
               "DOMAIN-SUFFIX,youtube.com",
               "DOMAIN-SUFFIX,youtu.be",
+              "DOMAIN-SUFFIX,yt.be",
               "DOMAIN-SUFFIX,ytimg.com",
               "DOMAIN-SUFFIX,ggpht.com",
               "DOMAIN-SUFFIX,youtubei.googleapis.com",
               "DOMAIN-SUFFIX,youtube-nocookie.com",
+              "DOMAIN,youtubeembeddedplayer.googleapis.com",
+              "DOMAIN,wide-youtube.l.google.com",
+              "DOMAIN,ytimg.l.google.com",
               "DOMAIN,yt3.googleusercontent.com"
             ]
           },
@@ -934,10 +946,15 @@
               "DOMAIN-SUFFIX,chatgpt.com",
               "DOMAIN-SUFFIX,chat.com",
               "DOMAIN-SUFFIX,openai.com",
+              "DOMAIN-SUFFIX,ai.com",
               "DOMAIN-SUFFIX,sora.com",
               "DOMAIN-SUFFIX,oaistatic.com",
               "DOMAIN-SUFFIX,oaistatsig.com",
               "DOMAIN-SUFFIX,oaiusercontent.com",
+              "DOMAIN-SUFFIX,featuregates.org",
+              "DOMAIN-SUFFIX,statsigapi.net",
+              "DOMAIN-SUFFIX,openaicom.imgix.net",
+              "DOMAIN-SUFFIX,client-api.arkoselabs.com",
               "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
               "DOMAIN-SUFFIX,host.livekit.cloud",
               "DOMAIN-SUFFIX,turn.livekit.cloud",
@@ -963,9 +980,13 @@
             extraRules: [
               "DOMAIN-SUFFIX,claude.ai",
               "DOMAIN-SUFFIX,claude.com",
+              "DOMAIN-SUFFIX,claude.app",
               "DOMAIN-SUFFIX,anthropic.com",
+              "DOMAIN-SUFFIX,ant.dev",
               "DOMAIN-SUFFIX,clau.de",
-              "DOMAIN-SUFFIX,claudeusercontent.com"
+              "DOMAIN-SUFFIX,claudeusercontent.com",
+              "IP-CIDR,160.79.104.0/23,no-resolve",
+              "IP-ASN,399358,no-resolve"
             ]
           },
           {
@@ -1028,7 +1049,14 @@
               "DOMAIN,geminiweb-pa.clients6.google.com",
               "DOMAIN,notebooklm-pa.googleapis.com",
               "DOMAIN,notebooklm.googleapis.com",
-              "DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com"
+              "DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com",
+              "DOMAIN,alkalicore-pa.clients6.google.com",
+              "DOMAIN,alkalimakersuite-pa.clients6.google.com",
+              "DOMAIN-SUFFIX,ai.google.dev",
+              "DOMAIN-SUFFIX,labs.google",
+              "DOMAIN-SUFFIX,deepmind.google",
+              "DOMAIN-SUFFIX,deepmind.com",
+              "DOMAIN-SUFFIX,generativeai.google"
             ]
           },
           {
@@ -1046,7 +1074,25 @@
             ruleTier: 12,
             rulesets: [],
             extraRules: [
-              "DOMAIN-SUFFIX,muse.ai"
+              "DOMAIN-SUFFIX,muse.ai",
+              "DOMAIN-SUFFIX,museai.com",
+              "DOMAIN-SUFFIX,metaaivm.com",
+              "DOMAIN-SUFFIX,meta.ai",
+              "DOMAIN-SUFFIX,meta.com",
+              "DOMAIN-SUFFIX,metademolab.com",
+              "DOMAIN-SUFFIX,llama.com",
+              "DOMAIN,meta-ohttp-config-prod.fastly-edge.com",
+              "DOMAIN,meta-ohttp-relay-prod.fastly-edge.com",
+              "DOMAIN-SUFFIX,facebook.com",
+              "DOMAIN-SUFFIX,facebook.net",
+              "DOMAIN-SUFFIX,fb.com",
+              "DOMAIN-SUFFIX,fb.me",
+              "DOMAIN-SUFFIX,fbcdn.net",
+              "DOMAIN-SUFFIX,fbsbx.com",
+              "DOMAIN-SUFFIX,tfbnw.net",
+              "DOMAIN-SUFFIX,cdninstagram.com",
+              "DOMAIN-SUFFIX,instagram.com",
+              "IP-ASN,32934,no-resolve"
             ]
           },
           {
@@ -1070,7 +1116,13 @@
               "DOMAIN-SUFFIX,t.me",
               "DOMAIN-SUFFIX,telegram.org",
               "DOMAIN-SUFFIX,telegram.me",
-              "DOMAIN-SUFFIX,telegra.ph"
+              "DOMAIN-SUFFIX,telegra.ph",
+              "DOMAIN-SUFFIX,legra.ph",
+              "DOMAIN-SUFFIX,cdn-telegram.org",
+              "DOMAIN-SUFFIX,telegram-cdn.org",
+              "DOMAIN-SUFFIX,telesco.pe",
+              "DOMAIN-SUFFIX,tg.dev",
+              "DOMAIN-SUFFIX,fragment.com"
             ]
           },
           {
@@ -1094,7 +1146,14 @@
               "DOMAIN-SUFFIX,twitter.com",
               "DOMAIN-SUFFIX,twimg.com",
               "DOMAIN-SUFFIX,t.co",
-              "DOMAIN-SUFFIX,twtrdns.net"
+              "DOMAIN-SUFFIX,twtrdns.net",
+              "DOMAIN-SUFFIX,x.ai",
+              "DOMAIN-SUFFIX,grok.com",
+              "DOMAIN-SUFFIX,ads-twitter.com",
+              "DOMAIN-SUFFIX,cms-twdigitalassets.com",
+              "DOMAIN-SUFFIX,pscp.tv",
+              "DOMAIN-SUFFIX,periscope.tv",
+              "IP-ASN,13414,no-resolve"
             ]
           },
           {
@@ -1109,15 +1168,19 @@
             nodeFilter: "all",
             firstOption: "master",
             includeDirect: false,
-            ruleTier: 13,
+            ruleTier: 11,
             rulesets: [
               "https://raw.githubusercontent.com/Repcz/Tool/X/Surge/Rules/Instagram.list"
             ],
             extraRules: [
               "DOMAIN-SUFFIX,instagram.com",
               "DOMAIN-SUFFIX,cdninstagram.com",
+              "DOMAIN-SUFFIX,instagr.am",
               "DOMAIN-SUFFIX,ig.me",
-              "DOMAIN-SUFFIX,igcdn.com"
+              "DOMAIN-SUFFIX,igcdn.com",
+              "DOMAIN-SUFFIX,threads.net",
+              "DOMAIN-SUFFIX,threads.com",
+              "DOMAIN-SUFFIX,cdnthreads.net"
             ]
           },
           {
@@ -1139,8 +1202,15 @@
             extraRules: [
               "DOMAIN-SUFFIX,tiktok.com",
               "DOMAIN-SUFFIX,tiktokv.com",
+              "DOMAIN-SUFFIX,tiktokv.us",
+              "DOMAIN-SUFFIX,tiktokv.eu",
               "DOMAIN-SUFFIX,tiktokcdn.com",
               "DOMAIN-SUFFIX,tiktokcdn-us.com",
+              "DOMAIN-SUFFIX,tiktokcdn-eu.com",
+              "DOMAIN-SUFFIX,ttwstatic.com",
+              "DOMAIN-SUFFIX,byteoversea.com",
+              "DOMAIN-SUFFIX,ibytedtos.com",
+              "DOMAIN-SUFFIX,ibyteimg.com",
               "DOMAIN-SUFFIX,muscdn.com",
               "DOMAIN-SUFFIX,musical.ly"
             ]
@@ -1212,6 +1282,8 @@
             extraRules: [
               "DOMAIN-SUFFIX,sooplive.com",
               "DOMAIN-SUFFIX,sooplive.co.kr",
+              "DOMAIN-SUFFIX,ext-sooplive.co.kr",
+              "DOMAIN-SUFFIX,sooplive.net",
               "DOMAIN-SUFFIX,afreecatv.com",
               "DOMAIN-SUFFIX,afreecatv.co.kr",
               "DOMAIN-SUFFIX,afreeca.tv",
@@ -1236,6 +1308,11 @@
               "DOMAIN-SUFFIX,economist.com",
               "DOMAIN-SUFFIX,econ.st",
               "DOMAIN-SUFFIX,economistdatateam.com",
+              "DOMAIN-SUFFIX,eu.amplitude.com",
+              "DOMAIN-SUFFIX,permutive.app",
+              "DOMAIN-SUFFIX,asnapieu.com",
+              "DOMAIN,economist.blueconic.net",
+              "DOMAIN,the-economist-web---prod-default-rtdb.firebaseio.com",
               "DOMAIN-SUFFIX,puzzlr.net",
               "DOMAIN-SUFFIX,boltdns.net",
               "DOMAIN-SUFFIX,brightcovecdn.com",
@@ -1297,7 +1374,8 @@
             appleCnDirect: true,
             sukkaGlobalProxy: true,
             updateInterval: 43200,
-            migratedOmgid: true
+            migratedOmgid: true,
+            rulesRev: 14
           }
         };
       }
@@ -1338,6 +1416,62 @@
         return st;
       }
 
+      // v14：无损增量补齐内置策略组漏网域名、IP-ASN 与 ruleTier 优先级（完全保留用户已设的开关、排序、节点筛选、首位选项及自定义规则）
+      function upgradeBuiltinGroupRules(st) {
+        if (!st || !Array.isArray(st.groups)) return st;
+        var defGroups = buildDefaultGroups();
+        var defMap = {};
+        for (var i = 0; i < defGroups.length; i++) {
+          defMap[defGroups[i].id] = defGroups[i];
+        }
+        for (var j = 0; j < st.groups.length; j++) {
+          var g = st.groups[j];
+          if (!g || !defMap[g.id]) continue;
+          var dg = defMap[g.id];
+          // 同步校准内置 ruleTier（例如确保 Instagram=11 排在 Muse AI=12 之前，Gemini=9 排在 Google=20 之前）
+          g.ruleTier = dg.ruleTier;
+          // 增量补齐缺失的外部 rulesets
+          var curRs = Array.isArray(g.rulesets) ? g.rulesets : [];
+          var seenRs = {};
+          for (var r0 = 0; r0 < curRs.length; r0++) {
+            seenRs[String(curRs[r0]).trim().toLowerCase()] = true;
+          }
+          var defRs = dg.rulesets || [];
+          for (var r1 = 0; r1 < defRs.length; r1++) {
+            var kRs = String(defRs[r1]).trim().toLowerCase();
+            if (kRs && !seenRs[kRs]) {
+              curRs.push(defRs[r1]);
+              seenRs[kRs] = true;
+            }
+          }
+          g.rulesets = curRs;
+          // 增量补齐缺失的专属域名 / IP-ASN 规则（按 TYPE,VALUE 主键去重，不删用户自己加过的额外条目）
+          var curEx = Array.isArray(g.extraRules) ? g.extraRules : [];
+          var seenEx = {};
+          for (var e0 = 0; e0 < curEx.length; e0++) {
+            var p0 = String(curEx[e0] || "").split(",");
+            if (p0.length >= 2) {
+              seenEx[(p0[0].trim().toUpperCase() + "," + p0[1].trim().toLowerCase())] = true;
+            }
+          }
+          var defEx = dg.extraRules || [];
+          for (var e1 = 0; e1 < defEx.length; e1++) {
+            var p1 = String(defEx[e1] || "").split(",");
+            if (p1.length >= 2) {
+              var kEx = p1[0].trim().toUpperCase() + "," + p1[1].trim().toLowerCase();
+              if (!seenEx[kEx]) {
+                curEx.push(defEx[e1]);
+                seenEx[kEx] = true;
+              }
+            }
+          }
+          g.extraRules = curEx;
+        }
+        st.settings = st.settings || {};
+        st.settings.rulesRev = 14;
+        return st;
+      }
+
       function loadInitialState() {
         var raw = safeGetLS(STORAGE_KEY);
         if (!raw) return buildDefaultState();
@@ -1350,6 +1484,7 @@
             return g;
           });
           normalizeSelfIcons(parsed);
+          upgradeBuiltinGroupRules(parsed);
           var hadOmgidFlag = parsed.settings && parsed.settings.migratedOmgid;
           parsed.settings = Object.assign({}, def.settings, parsed.settings || {});
           parsed.customRules = Array.isArray(parsed.customRules) ? parsed.customRules : [];
@@ -1504,7 +1639,7 @@
           for (var c = 0; c < activeCustom.length; c++) {
             var cr = activeCustom[c];
             var target = enabledNameSet[cr.target] ? cr.target : masterName;
-            var suffix = cr.type.indexOf("IP-CIDR") === 0 ? ",no-resolve" : "";
+            var suffix = (cr.type.indexOf("IP-CIDR") === 0 || cr.type === "IP-ASN") ? ",no-resolve" : "";
             lines.push(cr.type + "," + cr.value.trim() + "," + target + suffix);
           }
         }
@@ -1517,6 +1652,8 @@
           lines.push("DOMAIN-SUFFIX,github.com," + masterName);
           lines.push("DOMAIN-SUFFIX,github.io," + masterName);
           lines.push("DOMAIN,orbit-surge-mocha.vercel.app," + masterName);
+          lines.push("DOMAIN,dramov-tracker.vercel.app," + masterName);
+          lines.push("DOMAIN,services.nssurge.com," + masterName);
           lines.push("DOMAIN-SUFFIX,skk.moe," + masterName);
         }
         if (state.settings.appleCnDirect) {
@@ -1564,8 +1701,10 @@
                 lines.push(rsLine);
               } else {
                 var built = rType + "," + rVal + "," + sg.name;
+                if ((rType.indexOf("IP-CIDR") === 0 || rType === "IP-ASN") && restOpts.indexOf("no-resolve") < 0) {
+                  restOpts.push("no-resolve");
+                }
                 if (restOpts.length > 0) built += "," + restOpts.join(",");
-                else if (rType.indexOf("IP-CIDR") === 0) built += ",no-resolve";
                 lines.push(built);
               }
             }
@@ -2436,6 +2575,7 @@
             var remoteState = JSON.parse(stFile.content);
             if (remoteState && Array.isArray(remoteState.groups)) {
               normalizeSelfIcons(remoteState);
+              upgradeBuiltinGroupRules(remoteState);
               state = remoteState;
               persistState();
               renderGroupsGrid();
@@ -2495,6 +2635,8 @@
           try {
             var parsed = JSON.parse(String(reader.result || ""));
             if (!parsed || !Array.isArray(parsed.groups)) throw new Error("格式无效");
+            normalizeSelfIcons(parsed);
+            upgradeBuiltinGroupRules(parsed);
             state = parsed;
             persistState();
             renderGroupsGrid();
